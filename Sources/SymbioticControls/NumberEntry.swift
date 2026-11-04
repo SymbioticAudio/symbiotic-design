@@ -62,6 +62,19 @@ struct NumberBoxModel {
         refused = !commit(text)
     }
 
+    /// How an edit ends.
+    enum EndReason { case submit, escape, focusLost }
+
+    /// The one way the view ends an edit. Only Return commits; Esc and losing focus
+    /// cancel, calling neither `commit` nor `onRefuse` (Ruling 4, since 0.2.1). After an
+    /// edit has ended (Return hides the field, which then loses focus) this does nothing.
+    mutating func end(_ reason: EndReason, commit: (String) -> Bool, onRefuse: (() -> Void)?) {
+        switch reason {
+        case .submit: self.commit(commit, onRefuse: onRefuse)
+        case .escape, .focusLost: cancel()
+        }
+    }
+
     mutating func cancel() {
         editing = false
         fresh = false

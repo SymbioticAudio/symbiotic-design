@@ -3,9 +3,10 @@ import SwiftUI
 import SymbioticTokens
 
 /// A typed-value box. Click (or press Return or Space when focused) to edit; Return
-/// commits, Esc cancels, leaving the field commits. The text goes through
-/// `NumberEntry.clean` first: refused text never reaches `commit` (`onRefuse` is called
-/// instead), and nothing is ever cut to fit. If `commit` returns false the old text stays.
+/// commits; Esc or leaving the field cancels and shows the old text (since 0.2.1). The
+/// text goes through `NumberEntry.clean` first: refused text never reaches `commit`
+/// (`onRefuse` is called instead), and nothing is ever cut to fit. If `commit` returns
+/// false the old text stays.
 public struct NumberBox: View {
     public var text: String
     public var accessibilityLabel: String
@@ -45,9 +46,9 @@ public struct NumberBox: View {
                     .multilineTextAlignment(.center)
                     .focused($fieldFocused)
                     .onAppear { fieldFocused = true }
-                    .onSubmit { finish() }
-                    .onExitCommand { model.wrappedValue.cancel() }
-                    .onChange(of: fieldFocused) { _, now in if !now { finish() } }
+                    .onSubmit { end(.submit) }
+                    .onExitCommand { end(.escape) }
+                    .onChange(of: fieldFocused) { _, now in if !now { end(.focusLost) } }
                     .padding(.horizontal, 3)
             } else {
                 Text(text)
@@ -89,9 +90,9 @@ public struct NumberBox: View {
         model.wrappedValue = m
     }
 
-    private func finish() {
+    private func end(_ reason: NumberBoxModel.EndReason) {
         var m = model.wrappedValue
-        m.commit(commit, onRefuse: onRefuse)
+        m.end(reason, commit: commit, onRefuse: onRefuse)
         model.wrappedValue = m
     }
 }

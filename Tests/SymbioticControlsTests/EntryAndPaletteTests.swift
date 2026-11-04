@@ -69,6 +69,39 @@ import SymbioticTokens
         #expect(m.shown == "0.0 dB" && !m.editing && !called)
     }
 
+    /// Ruling 4 (VizDAW final review I2): losing focus cancels like Esc; only Return commits.
+    @Test(arguments: ["-6", "abc", String(repeating: "9", count: 300)])
+    func losingFocusAfterTypingCancels(typed: String) {
+        var m = NumberBoxModel(text: "0.0 dB")
+        m.begin()
+        m.type(typed)
+        var commits = 0
+        var refusals = 0
+        m.end(.focusLost, commit: { _ in commits += 1; return true }, onRefuse: { refusals += 1 })
+        #expect(commits == 0 && refusals == 0)
+        #expect(!m.editing && !m.refused)
+        #expect(m.shown == "0.0 dB" && m.draft == "0.0 dB")
+        // The next edit starts from the old text, as after Esc.
+        m.begin()
+        #expect(m.draft == "0.0 dB")
+    }
+
+    @Test func returnStillCommitsAndEscapeStillCancels() {
+        var m = NumberBoxModel(text: "0.0 dB")
+        var passed: [String] = []
+        m.begin()
+        m.type("-6")
+        m.end(.submit, commit: { passed.append($0); return true }, onRefuse: nil)
+        #expect(passed == ["-6"] && !m.editing)
+        // The field going away after Return is a focus loss too: it must not undo or repeat the commit.
+        m.end(.focusLost, commit: { passed.append($0); return true }, onRefuse: nil)
+        #expect(passed == ["-6"])
+        m.begin()
+        m.type("-9")
+        m.end(.escape, commit: { passed.append($0); return true }, onRefuse: nil)
+        #expect(passed == ["-6"] && !m.editing && m.draft == m.shown)
+    }
+
     @Test func aLongPasteIsRefusedNotCut() {
         var m = NumberBoxModel(text: "0.0 dB")
         m.begin()
