@@ -21,8 +21,11 @@ VizDAW and EG13, which are GPL-3.0):
   - any PDF, PNG or other rendering generated from the files above
 
 Not covered by this file: the standard icon set in icons/standard/ (and
-icons/standard.json), which is MIT-licensed under LICENSE. The contact sheet
-also shows those standard icons; that section is MIT, the glyph section is not.
+icons/standard.json) and the angular icon set in icons/angular/ (and
+icons/angular.json), which are MIT-licensed under LICENSE, as are their
+generated Swift in Sources/SymbioticIcons/ and their reference PNGs in
+Tests/SymbioticIconsTests/References/. The contact sheet also shows the
+standard and angular icons; those sections are MIT, the glyph section is not.
 
 No permission is granted to copy, modify, distribute or use this artwork,
 in whole or in part, except in official SymbioticAudio releases or with the

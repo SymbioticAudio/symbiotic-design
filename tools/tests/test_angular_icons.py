@@ -128,6 +128,15 @@ class AngularIcons(unittest.TestCase):
             self.assertIn(f'title="{e["id"]}"', section, e["id"])
             self.assertIn(f'<div class="id">{e["id"]} ', section, e["id"])
 
+    def test_licences_name_the_angular_set_as_mit(self):
+        notice = " ".join((ROOT / "ASSETS-LICENSE").read_text(encoding="utf-8").split())
+        self.assertIn("icons/angular/ (and icons/angular.json)", notice)
+        self.assertIn("are MIT-licensed under LICENSE", notice)
+        swift = (ROOT / "Sources" / "SymbioticIcons" / "Generated" / "AngularIcon+Generated.swift").read_text(
+            encoding="utf-8")
+        self.assertEqual(swift.split("\n")[1], "// MIT licence: see LICENSE.")
+        self.assertNotIn("All rights reserved", swift)
+
 
 if __name__ == "__main__":
     unittest.main()
