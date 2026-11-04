@@ -28,8 +28,11 @@ public enum ControlMetrics {
 
     /// The knob's sweep in degrees, 7:30 to 4:30.
     public static let sweep = 270.0
-    /// A fader cap's drawn size.
-    public static let faderCap = CGSize(width: 36, height: 52)
+    /// A fader cap's drawn size: 29 x 42 since 0.2.1 (36 x 52 in 0.2.0, 20 % smaller each way).
+    public static let faderCap = CGSize(width: 29, height: 42)
+    /// The smallest hit frame of a fader cap: 0.2.0's cap size, so the grab area did not
+    /// shrink with the drawn cap in 0.2.1.
+    public static let faderCapHit = CGSize(width: 36, height: 52)
     /// A number box's drawn size.
     public static let numberBox = CGSize(width: 56, height: 22)
     /// The smallest hit target, in both directions, so every control is easy on a trackpad.
@@ -55,10 +58,16 @@ public enum ControlMetrics {
         }
     }
 
-    /// The hit frame every view uses: the drawn size, grown to at least `minimumHit` each way.
+    /// The hit frame every view uses: the drawn size, grown to at least `minimumHit` each way
+    /// (a fader cap to at least `faderCapHit`).
     public static func hitSize(_ c: ControlKind) -> CGSize {
         let d = drawnSize(c)
-        return CGSize(width: max(d.width, minimumHit), height: max(d.height, minimumHit))
+        let floor: CGSize
+        switch c {
+        case .faderCap: floor = CGSize(width: max(faderCapHit.width, minimumHit), height: max(faderCapHit.height, minimumHit))
+        default: floor = CGSize(width: minimumHit, height: minimumHit)
+        }
+        return CGSize(width: max(d.width, floor.width), height: max(d.height, floor.height))
     }
 
     /// Points of vertical drag that move a knob through its whole range.

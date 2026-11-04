@@ -221,5 +221,14 @@ class Palettes(unittest.TestCase):
                          "docs/mockups/0.2.0/themes.html and commit the result")
 
 
+    def test_fader_cap_is_the_controls_size(self):
+        """0.2.1: the cap is ControlMetrics.faderCap, 29 x 42, centred on the 40-point well box."""
+        _, palettes = load_all()
+        page = mockup.render(palettes)
+        self.assertIn(".fcap{position:absolute;left:5.5px;width:29px;height:42px;", page)
+        self.assertIn("top:calc((100% - 42px) * ", page)
+        self.assertNotIn("52px)", page)
+
+
 if __name__ == "__main__":
     unittest.main()

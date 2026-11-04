@@ -44,6 +44,16 @@ import Testing
         #expect(ControlDrag.value(start: 0.5, translation: -10, travel: 0, fine: false) == 0.5)
     }
 
+    /// 0.2.1: the cap draws 20 % smaller (29 x 42, was 36 x 52); its grab area stays 36 x 52.
+    @Test func theFaderCapIsSmallerButItsGrabAreaIsNot() {
+        #expect(ControlMetrics.faderCap == CGSize(width: 29, height: 42))
+        #expect(ControlMetrics.drawnSize(.faderCap) == CGSize(width: 29, height: 42))
+        #expect(ControlMetrics.faderCapHit == CGSize(width: 36, height: 52))
+        let hit = ControlMetrics.hitSize(.faderCap)
+        #expect(hit.width >= 36 && hit.height >= 52)
+        #expect(hit == ControlMetrics.faderCapHit)
+    }
+
     @Test func theFaderCapRoundTrips() {
         for i in 0...10 {
             let v = Double(i) / 10

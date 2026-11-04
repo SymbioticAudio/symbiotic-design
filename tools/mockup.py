@@ -189,7 +189,7 @@ SCALE = [("+12", 12), ("+6", 6), ("0", 0), (f"{MINUS}6", -6), (f"{MINUS}12", -12
 
 
 def fader(kind, db, meter_l, meter_r, height=None, peak=None):
-    """Scale, well and cap (36 x 52, capLine across its middle), then the 14-point meter.
+    """Scale, well and cap (29 x 42 since 0.2.1, capLine across its middle), then the 14-point meter.
 
     With height None the fader fills its flex parent; otherwise it is `height` points tall.
     The cap and the scale marks sit on the throw, which is the height less the cap.
@@ -199,10 +199,10 @@ def fader(kind, db, meter_l, meter_r, height=None, peak=None):
     for label, mdb in SCALE:
         f = 1 - _fader_pos(mdb)
         zero = " zero" if mdb == 0 else ""
-        marks.append(f'<div class="mark{zero}" style="top:calc(26px + (100% - 52px) * {f:.4f})">'
+        marks.append(f'<div class="mark{zero}" style="top:calc(21px + (100% - 42px) * {f:.4f})">'
                      f"<span>{label}</span><i></i></div>")
     f = 1 - _fader_pos(db)
-    cap = (f'<div class="fcap k-{kind}" style="top:calc((100% - 52px) * {f:.4f})"><i></i></div>')
+    cap = (f'<div class="fcap k-{kind}" style="top:calc((100% - 42px) * {f:.4f})"><i></i></div>')
 
     def bar(level):
         lit = max(0.0, min(1.0, level))
@@ -876,7 +876,7 @@ LOOKS = """
  var(--relief-highlight) 4px 5px),linear-gradient(var(--relief-cap-top),var(--relief-cap-bottom));
  box-shadow:inset 0 1px 0 var(--relief-highlight),inset 0 -1px 0 var(--relief-shadow),0 4px 7px var(--relief-shadow),
  0 1px 1px var(--relief-shadow)}
-[data-theme="console"] .fcap i{border-top-width:2px;top:24px;left:0;right:0}
+[data-theme="console"] .fcap i{border-top-width:2px;top:19px;left:0;right:0}
 [data-theme="console"] .fwell{left:18px;width:4px;top:2px;bottom:2px;border-radius:2px;
  box-shadow:0 0 0 2px var(--surface-inset),0 0 0 3px var(--relief-highlight)}
 [data-theme="console"] .strip .eqsec,[data-theme="console"] .strip .inserts,[data-theme="console"] .strip .panrow{
@@ -1220,16 +1220,16 @@ figcaption{font-size:var(--type-caption-size);color:var(--text-secondary);white-
 .mark.zero span{font-weight:700}
 .mark.zero i{width:7px}
 .fwellbox{width:40px;flex:none;position:relative}
-.fwell{position:absolute;left:17px;width:6px;top:22px;bottom:22px;background:var(--fader-well);
+.fwell{position:absolute;left:17px;width:6px;top:17px;bottom:17px;background:var(--fader-well);
  border-radius:3px;box-shadow:inset 0 1px 2px var(--relief-shadow),0 1px 0 var(--relief-highlight)}
-.fcap{position:absolute;left:2px;width:36px;height:52px;border-radius:var(--radius-s);
+.fcap{position:absolute;left:5.5px;width:29px;height:42px;border-radius:var(--radius-s);
  border:1px solid var(--surface-separator);
  background-image:linear-gradient(var(--relief-cap-top),var(--relief-cap-bottom));
  box-shadow:inset 0 1px 0 var(--relief-highlight),0 2px 4px var(--relief-shadow)}
-.fcap i{position:absolute;left:3px;right:3px;top:25px;border-top:1px solid var(--fader-cap-line)}
+.fcap i{position:absolute;left:3px;right:3px;top:20px;border-top:1px solid var(--fader-cap-line)}
 .fcap.solo{position:relative;left:0}
 .meter{width:14px;flex:none;margin-left:6px;position:relative}
-.mbars{position:absolute;left:0;right:0;top:26px;bottom:26px;display:flex;gap:2px}
+.mbars{position:absolute;left:0;right:0;top:21px;bottom:21px;display:flex;gap:2px}
 .mbar{flex:1;position:relative;background:var(--meter-background);border-radius:1px;overflow:hidden}
 .mlit{position:absolute;inset:0;background:linear-gradient(0deg,var(--meter-low) 0 58%,var(--meter-mid) 58% 80%,
  var(--meter-high) 80% 94%,var(--meter-clip) 94%)}
@@ -1339,8 +1339,8 @@ figcaption{font-size:var(--type-caption-size);color:var(--text-secondary);white-
 .ccsub{font-size:var(--type-caption-size);color:var(--text-secondary);margin-top:-8px}
 .ccknobs{display:flex;gap:var(--spacing-m);align-items:flex-end}
 .cccaps{display:flex;gap:6px}
-.cccaps .fcap{width:30px;height:44px}
-.cccaps .fcap i{top:21px}
+.cccaps .fcap{width:24px;height:34px}
+.cccaps .fcap i{top:16px}
 .ccbars{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
 .ccbars i{height:4px;border-radius:var(--radius-s)}
 .ccauto{display:flex;flex-direction:column;gap:4px}
