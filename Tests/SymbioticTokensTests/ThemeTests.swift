@@ -6,10 +6,68 @@ import Testing
 
 @Suite struct ThemeTests {
     @Test func themesInTokensOrder() {
-        #expect(Theme.all.map(\.id) == ["classic-light", "studio-dark", "flat", "console", "symbiotic"])
-        #expect(Theme.all.map(\.appearance) == [.light, .dark, .light, .dark, .light])
-        #expect(Theme.all.map(\.isPlaceholder) == [false, false, true, true, false])
-        #expect(Theme.all.last == .symbiotic)
+        #expect(Theme.all.map(\.id) == ["classic-light", "studio-dark", "flat", "console", "symbiotic", "eg13"])
+        #expect(Theme.all.map(\.appearance) == [.light, .dark, .light, .dark, .light, .light])
+        #expect(Theme.all.map(\.isPlaceholder) == [false, false, false, false, false, false])
+        #expect(Theme.all.last == .eg13)
+    }
+
+    @Test func themesHaveTheirNamesInOrder() {
+        #expect(Theme.all.map(\.name) == ["Classic Light", "Studio Dark", "Flat", "Console", "Symbiotic", "EG13"])
+        #expect(Theme.all.allSatisfy { !$0.isPlaceholder })
+    }
+
+    @Test func theNewGroupsReadAsTyped() {
+        #expect(Theme.console.relief.capTop != Theme.console.relief.capBottom)
+        #expect(Theme.studioDark.knob.skirt.fallbackComponents.alpha == 1)
+        for t in Theme.all {  // C-1: eight distinct swatches in every theme
+            let w = t.swatch
+            let all = [w.red, w.orange, w.yellow, w.green, w.teal, w.blue, w.purple, w.pink]
+            #expect(Set(all.map { "\($0.fallbackComponents)" }).count == 8, "\(t.id)")
+        }
+    }
+
+    @Test func flatThemesHaveClearRelief() {
+        // Keyed on the finish G1 recorded, not on the id (Ruling 3).
+        for t in Theme.all where t.knobFinish == .flat && t.id != "console" {
+            let r = t.relief
+            #expect([r.highlight, r.shadow, r.capTop, r.capBottom, r.panelTop, r.panelBottom]
+                .allSatisfy { $0.fallbackComponents.alpha == 0 }, "\(t.id)")
+        }
+        for t in Theme.all where t.knobFinish == .shaded {
+            #expect(t.relief.capTop != t.relief.capBottom, "\(t.id)")
+        }
+    }
+
+    @Test func aZeroOneThemeStillBuilds() {
+        // EG13's call shape at 0.1.0: no name, knob, fader or relief.
+        let t = Theme(id: "eg13", appearance: .dark, surface: Theme.studioDark.surface, text: Theme.studioDark.text,
+            accent: Theme.studioDark.accent, state: Theme.studioDark.state, meter: Theme.studioDark.meter,
+            graph: Theme.studioDark.graph, control: Theme.studioDark.control, strip: Theme.studioDark.strip,
+            brand: Theme.studioDark.brand, spacing: Theme.studioDark.spacing, radius: Theme.studioDark.radius,
+            iconStroke: Theme.studioDark.iconStroke, type: Theme.studioDark.type)
+        #expect(t.name == "eg13" && t.knobFinish == .flat)
+        #expect(t.relief == Theme.ReliefColors.classicLight && t.swatch == Theme.SwatchColors.classicLight)
+    }
+
+    /// G1 round 1–4 and ruling R-G1a: the style enums, the keys, readouts and console bands.
+    @Test func styleAndTheG1GroupsReadAsTyped() {
+        #expect(Theme.symbiotic.style.labels == .condensedCaps && Theme.eg13.style.labels == .condensedCaps)
+        #expect(Theme.symbiotic.type.label.weight == .bold)
+        #expect(Theme.console.style.legendFamily == .system && Theme.console.style.numberFamily == .system)
+        #expect(Theme.console.style.knobSkirt == .knurled && Theme.console.style.panelBands == .banded)
+        #expect(Theme.console.style.capStyle == .ridged && Theme.console.knobFinish == .shaded)
+        #expect(Theme.flat.style.tile == .tile && Theme.flat.style.corners == .square)
+        #expect(Theme.flat.accent.accent == ThemeColor(hex: 0x2F5FC4FF))
+        #expect(Theme.classicLight.style == ThemeStyle())
+        #expect(KnobFinish.allCases.map(\.rawValue) == ["flat", "shaded"])
+        #expect(ThemeStyle.Labels(rawValue: "condensedCaps") == .condensedCaps)
+        for t in Theme.all {
+            #expect(t.keys.white.fallbackComponents.red > 0.9 && t.keys.black.fallbackComponents.red < 0.15, "\(t.id)")
+            #expect(t.readout.background != t.readout.text, "\(t.id)")
+            let clear = t.band.light.fallbackComponents.alpha == 0 && t.band.dark.fallbackComponents.alpha == 0
+            #expect(clear == (t.style.panelBands == .plain), "\(t.id)")
+        }
     }
 
     @Test func typedGroupsReadAsInTheSpec() {
@@ -38,6 +96,14 @@ import Testing
             theme.strip.channel, theme.strip.instrument, theme.strip.auxReturn, theme.strip.bus, theme.strip.master,
             theme.brand.gold, theme.brand.cyan, theme.brand.cyanInk, theme.brand.ink, theme.brand.paper,
             theme.brand.rule,
+            theme.knob.skirt, theme.knob.cap, theme.knob.track, theme.knob.indicator,
+            theme.fader.well, theme.fader.scale, theme.fader.capLine,
+            theme.relief.highlight, theme.relief.shadow, theme.relief.capTop, theme.relief.capBottom,
+            theme.relief.panelTop, theme.relief.panelBottom,
+            theme.swatch.red, theme.swatch.orange, theme.swatch.yellow, theme.swatch.green,
+            theme.swatch.teal, theme.swatch.blue, theme.swatch.purple, theme.swatch.pink,
+            theme.keys.white, theme.keys.black, theme.readout.background, theme.readout.text,
+            theme.band.light, theme.band.dark,
         ]
         for colour in colours {
             #expect(colour.nsColor.usingColorSpace(.sRGB) != nil)
@@ -94,10 +160,12 @@ import Testing
             }
             return out
         }
-        let themed = resolved({ Theme.classicLight.text.secondary.nsColor }, in: .accessibilityHighContrastDarkAqua)
+        // 0.2.0's built-in themes are hex only, so a custom theme on system colours (as EG13 may build) is tested.
+        let theme = Self.systemTheme()
+        let themed = resolved({ theme.text.secondary.nsColor }, in: .accessibilityHighContrastDarkAqua)
         let expected = resolved({ NSColor.secondaryLabelColor }, in: .accessibilityHighContrastAqua)
         #expect(themed == expected)
-        let normal = resolved({ Theme.classicLight.text.secondary.nsColor }, in: .darkAqua)
+        let normal = resolved({ theme.text.secondary.nsColor }, in: .darkAqua)
         #expect(normal == resolved({ NSColor.secondaryLabelColor }, in: .aqua))
     }
 
@@ -147,7 +215,7 @@ import Testing
     /// Review M3: the Theme's appearance decides how its system colours resolve, even when
     /// they were copied from a theme of the other appearance.
     @Test func customDarkThemeResolvesCopiedSystemColoursDark() {
-        let base = Theme.classicLight
+        let base = Self.systemTheme()
         let dark = Theme(
             id: "copied-dark", appearance: .dark, surface: base.surface, text: base.text, accent: base.accent,
             state: base.state, meter: base.meter, graph: base.graph, control: base.control, strip: base.strip,
@@ -166,11 +234,13 @@ import Testing
         #expect(resolved(base.text.primary.nsColor, in: .darkAqua) == resolved(.labelColor, in: .aqua))
         for theme in Theme.all {
             let rebuilt = Theme(
-                id: theme.id, appearance: theme.appearance, isPlaceholder: theme.isPlaceholder,
+                id: theme.id, name: theme.name, appearance: theme.appearance, knobFinish: theme.knobFinish,
+                style: theme.style, isPlaceholder: theme.isPlaceholder,
                 surface: theme.surface, text: theme.text, accent: theme.accent, state: theme.state,
                 meter: theme.meter, graph: theme.graph, control: theme.control, strip: theme.strip,
                 brand: theme.brand, spacing: theme.spacing, radius: theme.radius, iconStroke: theme.iconStroke,
-                type: theme.type)
+                type: theme.type, knob: theme.knob, fader: theme.fader, relief: theme.relief, swatch: theme.swatch,
+                keys: theme.keys, readout: theme.readout, band: theme.band)
             #expect(rebuilt == theme)
         }
         // A hex colour has no appearance to pin.
@@ -191,6 +261,7 @@ import Testing
     @Test func lookupByID() {
         #expect(Theme.named("flat") == .flat)
         #expect(Theme.named("symbiotic") == .symbiotic)
+        #expect(Theme.named("eg13") == .eg13)
         #expect(Theme.named("cubase-dark") == nil)
     }
 
@@ -204,11 +275,33 @@ import Testing
         #expect(abs(s.width(forSize: 8) - s.s16 / 2) < 0.0001)
     }
 
-    /// An app with its own identity (EG13) builds a Theme from the primitives.
-    static func customTheme() -> Theme {
+    /// A light custom theme whose surfaces and text track macOS system colours, as 0.1.0's
+    /// classic-light did; 0.2.0's built-in themes are hex only.
+    static func systemTheme() -> Theme {
         let base = Theme.classicLight
+        func sys(_ name: SystemColorName, _ fallback: UInt32) -> ThemeColor {
+            ThemeColor(system: name, fallback: fallback, appearance: .light)
+        }
         return Theme(
-            id: "eg13", appearance: .dark,
+            id: "system-light", appearance: .light,
+            surface: Theme.SurfaceColors(
+                window: sys(.windowBackgroundColor, 0xECECECFF), panel: sys(.controlBackgroundColor, 0xFFFFFFFF),
+                raised: sys(.controlColor, 0xFFFFFFFF), inset: sys(.underPageBackgroundColor, 0xE3E3E3FF),
+                separator: sys(.separatorColor, 0x0000001A), selection: sys(.selectedContentBackgroundColor, 0x0063E1FF),
+                focusRing: sys(.keyboardFocusIndicatorColor, 0x0067F43F)),
+            text: Theme.TextColors(
+                primary: sys(.labelColor, 0x000000D9), secondary: sys(.secondaryLabelColor, 0x00000080),
+                disabled: sys(.tertiaryLabelColor, 0x00000042), inverse: sys(.alternateSelectedControlTextColor, 0xFFFFFFFF)),
+            accent: base.accent, state: base.state, meter: base.meter, graph: base.graph, control: base.control,
+            strip: base.strip, brand: base.brand, spacing: base.spacing, radius: base.radius,
+            iconStroke: base.iconStroke, type: base.type)
+    }
+
+    /// An app with its own identity builds a Theme from the primitives.
+    static func customTheme() -> Theme {
+        let base = Self.systemTheme()
+        return Theme(
+            id: "my-synth", appearance: .dark,
             surface: base.surface, text: base.text,
             accent: Theme.AccentColors(accent: ThemeColor(hex: 0xEFC031FF), onAccent: ThemeColor(hex: 0x222222FF)),
             state: base.state, meter: base.meter, graph: base.graph, control: base.control,
@@ -221,15 +314,15 @@ import Testing
     @Test func customThemeIsBuiltFromScratchAndReadThroughTheEnvironment() {
         let custom = Self.customTheme()
         #expect(custom.isPlaceholder == false)
-        #expect(Theme.named("eg13") == nil)
+        #expect(Theme.named("my-synth") == nil)
         var env = EnvironmentValues()
         env.symbioticTheme = custom
         #expect(env.symbioticTheme == custom)
         #expect(env.symbioticTheme.accent.accent == ThemeColor(hex: 0xEFC031FF))
         #expect(env.symbioticTheme.accent.accent != Theme.classicLight.accent.accent)
-        // Same values, but the dark theme re-pins classic-light's system colours (review M3).
-        #expect(env.symbioticTheme.surface == Theme.classicLight.surface.pinned(to: .dark))
-        #expect(env.symbioticTheme.surface != Theme.classicLight.surface)
+        // Same values, but the dark theme re-pins the light theme's system colours (review M3).
+        #expect(env.symbioticTheme.surface == Self.systemTheme().surface.pinned(to: .dark))
+        #expect(env.symbioticTheme.surface != Self.systemTheme().surface)
         #expect(env.symbioticTheme.meter == Theme.classicLight.meter)
         #expect(env.symbioticTheme.spacing.m == 6)
         #expect(env.symbioticTheme.iconStroke.width(forSize: 24) == 1.5)

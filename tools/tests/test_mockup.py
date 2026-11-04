@@ -62,7 +62,9 @@ class Palettes(unittest.TestCase):
         self.assertEqual([t["id"] for t in themes], ORDER)
         kinds = {f"{g}.{n}": spec["kind"] for g, spec in tokens["tokens"].items() for n in spec["items"]}
         for group, names in mockup.NEW_GROUPS.items():
-            self.assertNotIn(group, tokens["tokens"])
+            # A2 (tokens 0.2.0) moved the approved groups into tokens.json, in the same names.
+            self.assertEqual(tokens["tokens"][group].get("since"), "0.2.0")
+            self.assertEqual(list(tokens["tokens"][group]["items"]), names)
             kinds.update({f"{group}.{n}": "color" for n in names})
         self.assertEqual(mockup.NEW_GROUPS["swatch"],
                          ["red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"])

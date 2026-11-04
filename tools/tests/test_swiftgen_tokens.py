@@ -43,6 +43,7 @@ def with_brand(data=None):
     d["themes"][0]["values"]["brand"] = {"gold": "#EFC031", "cyanInk": "#0077A8"}
     second = copy.deepcopy(d["themes"][0])
     second["id"] = "night-shift"
+    second["name"] = "Night Shift"
     second["appearance"] = "dark"
     second["placeholder"] = True
     d["themes"].append(second)
@@ -90,7 +91,10 @@ class TokensSwift(unittest.TestCase):
     def test_theme_and_groups_have_public_memberwise_initialisers(self):
         self.assertIn("    public init(\n"
                       "        id: String,\n"
+                      "        name: String? = nil,\n"
                       "        appearance: ThemeAppearance,\n"
+                      "        knobFinish: KnobFinish = .flat,\n"
+                      "        style: ThemeStyle = ThemeStyle(),\n"
                       "        isPlaceholder: Bool = false,\n"
                       "        text: TextColors,\n"
                       "        surface: SurfaceColors,\n"
@@ -119,7 +123,10 @@ class TokensSwift(unittest.TestCase):
         self.assertIn("    public static let all: [Theme] = [.classicLight, .nightShift]", text)
         self.assertIn("    public static let nightShift = Theme(\n"
                       "        id: \"night-shift\",\n"
+                      "        name: \"Night Shift\",\n"
                       "        appearance: .dark,\n"
+                      "        knobFinish: .flat,\n"
+                      "        style: ThemeStyle(),\n"
                       "        isPlaceholder: true,", text)
 
     def test_constant_group_is_a_theme_group_and_a_namespace(self):
@@ -175,12 +182,63 @@ class TokensSwift(unittest.TestCase):
                 "used; rename the group"])
 
     def test_group_names_must_not_clash_with_theme_properties(self):
-        for group in ("id", "appearance", "isPlaceholder", "all", "named", "standard"):
+        for group in ("id", "appearance", "isPlaceholder", "all", "named", "standard", "name", "knobFinish",
+                      "style"):
             d = minimal()
             d["tokens"][group] = {"kind": "points", "items": {"x": "X"}}
             d["themes"][0]["values"][group] = {"x": 1}
             self.assertEqual(self.problems(d), [
                 f"{group}: the group name clashes with Theme.{group}; rename the group"])
+
+    def test_since_groups_and_the_name_have_defaults(self):
+        d = minimal()
+        for group, kind, items, values in (
+                ("knob", "color", {"skirt": "Skirt"}, {"skirt": "#B8B8B8"}),
+                ("fader", "color", {"well": "Well"}, {"well": "#2E2E2E"}),
+                ("relief", "color", {"capTop": "Cap top"}, {"capTop": "#00000000"}),
+                ("swatch", "color", {"red": "Red"}, {"red": "#C8201C"})):
+            d["tokens"][group] = {"kind": kind, "since": "0.2.0", "items": items}
+            d["themes"][0]["values"][group] = values
+        text = g.generate(d)[f"{g.OUT}/Theme+Generated.swift"]
+        for line in ("        name: String? = nil,\n", "        knobFinish: KnobFinish = .flat,\n",
+                     "        knob: KnobColors = .classicLight,\n", "        fader: FaderColors = .classicLight,\n",
+                     "        relief: ReliefColors = .classicLight,\n",
+                     "        swatch: SwatchColors = .classicLight\n"):
+            self.assertIn(line, text)
+        self.assertIn("        type: TypeStyles,\n", text)  # a 0.1.0 group keeps no default
+        self.assertIn("        self.name = name ?? id\n", text)
+        self.assertIn("        /// The values of theme classic-light: the default for themes built before 0.2.0.\n"
+                      "        public static let classicLight = ReliefColors(\n"
+                      "            capTop: ThemeColor(hex: 0x00000000)\n"
+                      "        )\n", text)
+        self.assertIn("        self.knob = knob.pinned(to: appearance)\n", text)
+
+    def test_knob_finish_and_style_are_enums(self):
+        d = minimal()
+        d["styles"] = {"labels": {"description": "How labels are cased", "values": ["plain", "condensedCaps"]},
+                       "tile": {"description": "Strip header", "since": "0.2.0", "values": ["bar", "tile"]}}
+        d["themes"][0]["style"] = {"labels": "condensedCaps", "tile": "bar"}
+        d["themes"][0]["knobFinish"] = "shaded"
+        text = g.generate(d)[f"{g.OUT}/Theme+Generated.swift"]
+        self.assertIn("public enum KnobFinish: String, Sendable, Hashable, CaseIterable {\n"
+                      "    case flat\n    case shaded\n}\n", text)
+        self.assertIn("public struct ThemeStyle: Sendable, Hashable {\n", text)
+        self.assertIn("    /// How labels are cased\n"
+                      "    public enum Labels: String, Sendable, Hashable, CaseIterable {\n"
+                      "        case plain\n        case condensedCaps\n    }\n", text)
+        self.assertIn("    public let labels: Labels\n", text)
+        self.assertIn("        labels: Labels = .plain,\n        tile: Tile = .bar\n", text)
+        self.assertIn("        knobFinish: .shaded,\n        style: ThemeStyle(labels: .condensedCaps, tile: .bar),\n",
+                      text)
+
+    def test_style_names_must_not_clash_with_swift_names(self):
+        for field in ("self", "theme", "string"):
+            d = minimal()
+            d["styles"] = {field: {"description": "X", "values": ["a"]}}
+            d["themes"][0]["style"] = {field: "a"}
+            swift = field[0].upper() + field[1:]
+            self.assertEqual(self.problems(d), [
+                f"style {field}: its Swift type ThemeStyle.{swift} clashes with a Swift name; rename it"])
 
     def test_theme_ids_must_not_clash_with_theme_members(self):
         d = minimal()

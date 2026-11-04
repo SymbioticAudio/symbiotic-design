@@ -57,16 +57,79 @@ stroke width comes from the theme's `iconStroke` token for that size
 
 ## Themes
 
-Five themes ship: `classic-light`, `studio-dark`, `flat`, `console` and
-`symbiotic` (SymbioticAudio's blue-and-gold flat look; it is not the default).
-They are mainly for VizDAW, which lets the user switch. The six `Brand` colours
-(gold, cyan, cyan ink, ink, paper and rule) are the same in every theme.
+Six themes ship (0.2.0), each with a display name (`Theme.name`) and an ID:
 
-An app can build its own `Theme` with the public initialisers; EG13 does this
-with one fixed custom palette made from the tokens and has no theme switching.
+| Name | ID | Appearance | Knob finish | Direction |
+|---|---|---|---|---|
+| Classic Light (default) | `classic-light` | light | flat | light neutral-grey chrome, white canvases, crisp outlines |
+| Studio Dark | `studio-dark` | dark | flat | charcoal panels, a cool blue accent |
+| Flat | `flat` | light | flat | square colour tiles, one cobalt accent, big light type |
+| Console | `console` | dark | shaded | an analogue console drawn in code: bands, knurled knobs, ridged caps |
+| Symbiotic | `symbiotic` | light | flat | SymbioticAudio's blue-and-gold site look, condensed bold capitals |
+| EG13 | `eg13` | light | flat | the EG13 synth: light grey sections, black ring knobs, lime readouts |
 
-A theme re-pins macOS system colours to its own light or dark appearance, so
-`classic-light` stays light when macOS is in Dark Mode.
+They are mainly for VizDAW, which lets the user switch. Every built-in colour
+is hex (no system colours, no placeholders). The six `Brand` colours (gold,
+cyan, cyan ink, ink, paper and rule) are the same in every theme.
+
+An app can build its own `Theme` with the public initialisers. Every parameter
+added since 0.1.0 has a default, so 0.1.0 calls still build: `name` reads back
+as the ID, `knobFinish` is `.flat`, `style` is `ThemeStyle()`, and each 0.2.0
+colour group takes `classic-light`'s values (`Theme.ReliefColors.classicLight`,
+and so on).
+
+A theme re-pins macOS system colours in a custom theme to its own light or
+dark appearance, so a light theme stays light when macOS is in Dark Mode.
+
+### The theme schema
+
+`tokens/tokens.json` holds every theme. A theme is an object with:
+
+- `id`: lower-case words joined by hyphens, unique;
+- `name`: one line of 1 to 32 characters, unique;
+- `appearance`: `light` or `dark`;
+- `knobFinish`: `flat` or `shaded` (shaded knobs and caps are drawn from the
+  `relief` tokens; in a flat theme those are all `#00000000`);
+- `placeholder` (optional, false) and `note` (one line);
+- `style`: one value for each field of the file's `styles`, the drawing
+  choices:
+
+  | Field | Values (first is the default) |
+  |---|---|
+  | `labels` | `plain`, `lowercase`, `caps`, `condensedCaps` |
+  | `legendFamily` | `system`, `serif` (names, legends, buttons, menus) |
+  | `numberFamily` | `system`, `serif` (scale marks, readouts, number boxes) |
+  | `corners` | `rounded`, `square` |
+  | `panelBands` | `plain`, `banded` (strip sections on the `band` colours) |
+  | `knobSkirt` | `plain`, `knurled` |
+  | `capStyle` | `outlined`, `flush`, `ridged` |
+  | `tile` | `bar`, `tile` (the strip header) |
+
+- `values`: one value for every token of every group in `tokens`, by group:
+  a colour is `#RRGGBB` or `#RRGGBBAA` (or, in a custom theme,
+  `{"system": "<macOS colour>", "fallback": "#RRGGBB"}`), a metric is a
+  non-negative number, and a type style is `{"size": 13, "weight": "regular"}`.
+  The groups are `surface`, `text`, `accent`, `state`, `meter`, `graph`,
+  `control`, `strip`, `brand`, `spacing`, `radius`, `iconStroke` and `type`,
+  and since 0.2.0 `knob`, `fader`, `relief`, `swatch` (the eight user strip
+  and lane colours), `keys` (piano keys, white and black in every theme),
+  `readout` and `band`. Each token's meaning is its description in `tokens`.
+
+`python3 tools/generate.py` rejects a theme with a missing, unknown or
+malformed field and lists every problem at once.
+
+A user theme file in VizDAW uses the same schema and adds `base`, the ID of a
+built-in theme. It may be partial: anything it leaves out, or gets wrong, comes
+from the base theme. For example:
+
+```json
+{
+  "name": "My Dark",
+  "base": "studio-dark",
+  "style": {"labels": "caps"},
+  "values": {"accent": {"accent": "#2F5FC4"}, "swatch": {"red": "#E04040"}}
+}
+```
 
 ### Applying a theme
 
@@ -127,12 +190,9 @@ Automated tests cannot judge looks. Before tagging a release:
 
 - Open `icons/contact-sheet.html` and confirm the glyphs and standard icons
   look right.
-- In an app, switch through all five themes in both light and dark macOS.
+- In an app, switch through all six themes in both light and dark macOS.
   `classic-light` must stay light in Dark Mode, with dark icons.
-- Turn on Increase Contrast (System Settings, Accessibility, Display) and
-  confirm the `classic-light` and `studio-dark` system colours switch to
-  their high-contrast variants.
-- Read `tokens/contrast.md` for any warnings you do not accept.
+- Read `tokens/contrast.md`: body text passes AA on every surface in every theme (tested).
 
 ## Contents
 

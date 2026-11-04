@@ -13,6 +13,9 @@ WEIGHTS = ["ultraLight", "thin", "light", "regular", "medium", "semibold", "bold
 NAME = re.compile(r"[a-z][A-Za-z0-9]*")
 THEME_ID = re.compile(r"[a-z][a-z0-9]*(-[a-z0-9]+)*")
 HEX = re.compile(r"#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?")
+VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+")
+KNOB_FINISHES = ["flat", "shaded"]
+NAME_LIMIT = 32  # characters in a theme's display name
 
 # macOS semantic colours a token may name (all available on macOS 13).
 SYSTEM_COLORS = [
@@ -88,11 +91,58 @@ def _check_value(kind, value):
     return None
 
 
+def _is_version(value):
+    return isinstance(value, str) and bool(VERSION.fullmatch(value))
+
+
+def _check_styles(styles, problems):
+    """The declared style enums, {field: [values]}; problems in the declaration are appended."""
+    if not isinstance(styles, dict):
+        problems.append("'styles' must be an object")
+        return {}
+    out = {}
+    for field, spec in styles.items():
+        if not isinstance(field, str) or not NAME.fullmatch(field):
+            problems.append(f"style name {field!r} must be lowerCamelCase")
+            continue
+        if not isinstance(spec, dict) or not {"description", "values"} <= set(spec) <= {"description", "values",
+                                                                                        "since"}:
+            problems.append(f"style {field} needs 'description' and 'values' (and optionally 'since')")
+            continue
+        if not _one_line(spec["description"]):
+            problems.append(f"style {field} needs a one-line description")
+        if "since" in spec and not _is_version(spec["since"]):
+            problems.append(f"style {field}: since must be a version such as '0.2.0'")
+        values = spec["values"]
+        if (not isinstance(values, list) or not values or len(set(map(str, values))) != len(values)
+                or not all(isinstance(v, str) and NAME.fullmatch(v) for v in values)):
+            problems.append(f"style {field} needs a list of distinct lowerCamelCase values")
+            continue
+        out[field] = values
+    return out
+
+
+def _check_theme_style(tid, theme, styles, problems):
+    """A theme's `style` sets every declared style field to one of its values."""
+    style = theme.get("style", {})
+    if not isinstance(style, dict):
+        problems.append(f"theme {tid}: style must be an object")
+        return
+    for field, values in styles.items():
+        if field not in style:
+            problems.append(f"theme {tid} lacks style.{field}")
+        elif not _is_one_of(style[field], values):
+            problems.append(f"theme {tid}, style.{field}: {style[field]!r} not one of {', '.join(values)}")
+    for field in style:
+        if field not in styles:
+            problems.append(f"theme {tid} defines unknown style {field}")
+
+
 def validate(data):
     problems = []
     if not isinstance(data, dict):
         raise TokenError(["the file must hold a JSON object"])
-    for key in sorted(set(data) - {"description", "tokens", "contrast", "themes"}):
+    for key in sorted(set(data) - {"description", "tokens", "styles", "contrast", "themes"}):
         problems.append(f"unknown top-level key {key!r}")
     groups = data.get("tokens")
     if not isinstance(groups, dict) or not groups:
@@ -102,9 +152,11 @@ def validate(data):
     for group, spec in groups.items():
         if not NAME.fullmatch(group):
             problems.append(f"token group name {group!r} must be lowerCamelCase")
-        if not isinstance(spec, dict) or not {"kind", "items"} <= set(spec) <= {"kind", "items", "constant"}:
-            problems.append(f"token group {group!r} needs 'kind' and 'items' (and optionally 'constant')")
+        if not isinstance(spec, dict) or not {"kind", "items"} <= set(spec) <= {"kind", "items", "constant", "since"}:
+            problems.append(f"token group {group!r} needs 'kind' and 'items' (and optionally 'constant' and 'since')")
             continue
+        if "since" in spec and not _is_version(spec["since"]):
+            problems.append(f"token group {group!r}: since must be a version such as '0.2.0'")
         if not isinstance(spec.get("constant", False), bool):
             problems.append(f"token group {group!r}: constant must be true or false")
         elif spec.get("constant"):
@@ -120,17 +172,20 @@ def validate(data):
             if not _one_line(desc):
                 problems.append(f"token {group}.{name}: needs a one-line description")
             kinds[f"{group}.{name}"] = spec["kind"]
+    styles = _check_styles(data.get("styles", {}), problems)
     themes = data.get("themes")
     if not isinstance(themes, list) or not themes:
         raise TokenError(problems + ["'themes' must be a non-empty list"])
     seen = set()
+    names = set()
     first_constants = {}  # token -> (theme id, value) from the first theme that defines it
     for i, theme in enumerate(themes):
         if not isinstance(theme, dict):
             problems.append(f"themes[{i}] must be an object")
             continue
         tid = theme.get("id", f"themes[{i}]")
-        for key in sorted(set(theme) - {"id", "appearance", "placeholder", "note", "values"}):
+        for key in sorted(set(theme) - {"id", "name", "appearance", "knobFinish", "placeholder", "note", "style",
+                                        "values"}):
             problems.append(f"theme {tid}: unknown key {key!r}")
         if not isinstance(tid, str) or not THEME_ID.fullmatch(tid):
             problems.append(f"theme id {tid!r} must be lower-case words joined by hyphens")
@@ -138,8 +193,18 @@ def validate(data):
             problems.append(f"theme id {tid!r} is used twice")
         else:
             seen.add(tid)
+        name = theme.get("name")
+        if not (_one_line(name) and len(name) <= NAME_LIMIT):
+            problems.append(f"theme {tid}: name must be one line of 1 to {NAME_LIMIT} characters")
+        elif name in names:
+            problems.append(f"theme name {name!r} is used twice")
+        else:
+            names.add(name)
         if not _is_one_of(theme.get("appearance"), APPEARANCES):
             problems.append(f"theme {tid}: appearance must be light or dark")
+        if not _is_one_of(theme.get("knobFinish"), KNOB_FINISHES):
+            problems.append(f"theme {tid}: knobFinish must be {' or '.join(KNOB_FINISHES)}")
+        _check_theme_style(tid, theme, styles, problems)
         if not isinstance(theme.get("placeholder", False), bool):
             problems.append(f"theme {tid}: placeholder must be true or false")
         if "note" in theme and not _one_line(theme["note"]):
@@ -248,8 +313,8 @@ def contrast_markdown(rows):
     lines = ["# Contrast report", "",
              "Generated by `tools/generate.py` from `tokens/tokens.json`; do not edit.",
              "WCAG AA: 4.5:1 for body text, 3:1 for large text and icons. System colours are",
-             "checked through their fallbacks. A WARN is reported, not fatal: the starter",
-             "palettes are not final.", ""]
+             "checked through their fallbacks. A WARN is reported, not fatal; the tests hold",
+             "body text to AA on every surface of every shipped theme.", ""]
     for tid, group in itertools.groupby(rows, key=lambda r: r[0]):
         lines += [f"## {tid}", "", "| Text | On | Use | Ratio | Needs | Result |", "|---|---|---|---|---|---|"]
         for _, text, on, use, ratio, need, ok in group:

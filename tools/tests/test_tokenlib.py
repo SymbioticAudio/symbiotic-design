@@ -20,7 +20,7 @@ def minimal():
         },
         "contrast": [{"text": "text.primary", "on": "surface.window", "use": "body"}],
         "themes": [{
-            "id": "classic-light", "appearance": "light",
+            "id": "classic-light", "name": "Classic Light", "appearance": "light", "knobFinish": "flat",
             "values": {
                 "text": {"primary": "#000000"},
                 "surface": {"window": {"system": "windowBackgroundColor", "fallback": "#FFFFFF"}},
@@ -151,6 +151,92 @@ class Validation(unittest.TestCase):
                 mutate(d)
                 self.assertTrue(any(needle in p for p in self.problems(d)), needle)
 
+    def test_a_theme_needs_one_unique_name(self):
+        def drop(d):
+            del d["themes"][0]["name"]
+
+        def twice(d):
+            d["themes"].append(copy.deepcopy(d["themes"][0]))
+            d["themes"][1]["id"] = "studio-dark"
+
+        cases = [
+            (drop, "theme classic-light: name must be one line of 1 to 32 characters"),
+            (lambda d: d["themes"][0].__setitem__("name", ""),
+             "theme classic-light: name must be one line of 1 to 32 characters"),
+            (lambda d: d["themes"][0].__setitem__("name", "x" * 33),
+             "theme classic-light: name must be one line of 1 to 32 characters"),
+            (lambda d: d["themes"][0].__setitem__("name", "Classic\nLight"),
+             "theme classic-light: name must be one line of 1 to 32 characters"),
+            (twice, "theme name 'Classic Light' is used twice"),
+        ]
+        for i, (mutate, message) in enumerate(cases):
+            with self.subTest(case=i):
+                d = minimal()
+                mutate(d)
+                self.assertEqual(self.problems(d), [message])
+        d = minimal()
+        d["themes"][0]["name"] = "x" * 32
+        t.validate(d)
+
+    def test_since_marks_a_group(self):
+        d = minimal()
+        d["tokens"]["spacing"]["since"] = "0.2.0"
+        t.validate(d)
+        d["tokens"]["spacing"]["since"] = 2
+        self.assertEqual(self.problems(d), ["token group 'spacing': since must be a version such as '0.2.0'"])
+        d = minimal()
+        d["tokens"]["spacing"]["added"] = "0.2.0"
+        self.assertIn("token group 'spacing' needs 'kind' and 'items' (and optionally 'constant' and 'since')",
+                      self.problems(d))
+
+    def test_knob_finish_is_flat_or_shaded(self):
+        d = minimal()
+        del d["themes"][0]["knobFinish"]
+        self.assertEqual(self.problems(d), ["theme classic-light: knobFinish must be flat or shaded"])
+        d["themes"][0]["knobFinish"] = "matte"
+        self.assertEqual(self.problems(d), ["theme classic-light: knobFinish must be flat or shaded"])
+        d["themes"][0]["knobFinish"] = "shaded"
+        t.validate(d)
+
+    def test_style_fields_are_declared_enums(self):
+        def styled():
+            d = minimal()
+            d["styles"] = {"labels": {"description": "How labels are cased", "values": ["plain", "caps"]},
+                           "corners": {"description": "Corner shape", "since": "0.2.0",
+                                       "values": ["rounded", "square"]}}
+            d["themes"][0]["style"] = {"labels": "caps", "corners": "square"}
+            return d
+        t.validate(styled())
+        cases = [
+            (lambda d: d["themes"][0].pop("style"), "theme classic-light lacks style.labels"),
+            (lambda d: d["themes"][0]["style"].pop("corners"), "theme classic-light lacks style.corners"),
+            (lambda d: d["themes"][0]["style"].__setitem__("glow", "on"),
+             "theme classic-light defines unknown style glow"),
+            (lambda d: d["themes"][0]["style"].__setitem__("labels", "shout"),
+             "theme classic-light, style.labels: 'shout' not one of plain, caps"),
+            (lambda d: d["themes"][0]["style"].__setitem__("labels", ["caps"]),
+             "theme classic-light, style.labels: ['caps'] not one of plain, caps"),
+            (lambda d: d["themes"][0].__setitem__("style", "caps"), "theme classic-light: style must be an object"),
+            (lambda d: d["styles"]["labels"].__setitem__("values", []),
+             "style labels needs a list of distinct lowerCamelCase values"),
+            (lambda d: d["styles"]["labels"].__setitem__("values", ["plain", "plain"]),
+             "style labels needs a list of distinct lowerCamelCase values"),
+            (lambda d: d["styles"]["labels"].__setitem__("description", "How\nlabels"),
+             "style labels needs a one-line description"),
+            (lambda d: d["styles"].__setitem__("Bad", {"description": "X", "values": ["a"]}),
+             "style name 'Bad' must be lowerCamelCase"),
+            (lambda d: d["styles"]["corners"].__setitem__("since", 2),
+             "style corners: since must be a version such as '0.2.0'"),
+        ]
+        for i, (mutate, message) in enumerate(cases):
+            with self.subTest(case=i):
+                d = styled()
+                mutate(d)
+                self.assertIn(message, self.problems(d))
+        # Without declared styles a theme carries no style.
+        d = minimal()
+        d["themes"][0]["style"] = {"labels": "caps"}
+        self.assertIn("theme classic-light defines unknown style labels", self.problems(d))
 
     def test_unhashable_values_are_reported_not_crashed_on(self):
         cases = [
@@ -177,6 +263,7 @@ def two_themes_with_brand():
     d["themes"][0]["values"]["brand"] = {"gold": "#EFC031"}
     second = copy.deepcopy(d["themes"][0])
     second["id"] = "studio-dark"
+    second["name"] = "Studio Dark"
     second["appearance"] = "dark"
     d["themes"].append(second)
     return d
@@ -210,7 +297,8 @@ class ConstantGroups(unittest.TestCase):
     def test_group_keys_are_still_checked(self):
         d = two_themes_with_brand()
         d["tokens"]["brand"]["fixed"] = True
-        self.assertIn("token group 'brand' needs 'kind' and 'items' (and optionally 'constant')", self.problems(d))
+        self.assertIn("token group 'brand' needs 'kind' and 'items' (and optionally 'constant' and 'since')",
+                      self.problems(d))
 
 
 class Contrast(unittest.TestCase):
@@ -247,6 +335,21 @@ class Contrast(unittest.TestCase):
 
 BRAND = {"gold": "#EFC031", "cyan": "#00ACEC", "cyanInk": "#0077A8",
          "ink": "#222222", "paper": "#FFFFFF", "rule": "#000000"}
+ORDER = ["classic-light", "studio-dark", "flat", "console", "symbiotic", "eg13"]
+NAMES = ["Classic Light", "Studio Dark", "Flat", "Console", "Symbiotic", "EG13"]
+# Gate G1 (owner, 2026-11-03) and ruling R-G1a: the per-theme drawing choices.
+STYLE_FIELDS = ["labels", "legendFamily", "numberFamily", "corners", "panelBands", "knobSkirt", "capStyle", "tile"]
+STYLES = {
+    "classic-light": ["plain", "system", "system", "rounded", "plain", "plain", "outlined", "bar"],
+    "studio-dark": ["plain", "system", "system", "rounded", "plain", "plain", "outlined", "bar"],
+    "flat": ["lowercase", "system", "system", "square", "plain", "plain", "flush", "tile"],
+    "console": ["caps", "system", "system", "rounded", "banded", "knurled", "ridged", "bar"],
+    "symbiotic": ["condensedCaps", "system", "system", "square", "plain", "plain", "outlined", "bar"],
+    "eg13": ["condensedCaps", "system", "system", "rounded", "plain", "plain", "outlined", "bar"],
+}
+BANNED = ["svp", "studio vision", "opcode", "logic", "apple", "midas", "soundcraft", "steinberg", "cubase",
+          "metro", "zune", "microsoft"]
+CLEAR = "#00000000"
 
 
 class RepositoryTokens(unittest.TestCase):
@@ -254,18 +357,82 @@ class RepositoryTokens(unittest.TestCase):
         self.data = t.load(ROOT / "tokens" / "tokens.json")
         self.themes = {th["id"]: th for th in self.data["themes"]}
 
-    def test_tokens_json_is_valid_and_has_the_five_themes(self):
+    def test_tokens_json_is_valid_and_has_the_six_themes(self):
         data = self.data
-        self.assertEqual([th["id"] for th in data["themes"]],
-                         ["classic-light", "studio-dark", "flat", "console", "symbiotic"])
-        self.assertEqual([th["appearance"] for th in data["themes"]], ["light", "dark", "light", "dark", "light"])
-        self.assertEqual([th.get("placeholder") for th in data["themes"]], [False, False, True, True, False])
+        self.assertEqual([th["id"] for th in data["themes"]], ORDER)
+        self.assertEqual([th["name"] for th in data["themes"]], NAMES)
+        self.assertEqual([th["appearance"] for th in data["themes"]],
+                         ["light", "dark", "light", "dark", "light", "light"])
+        self.assertEqual([th.get("placeholder") for th in data["themes"]], [False] * 6)
+
+    def test_no_theme_ships_as_a_placeholder(self):
+        for tid, theme in self.themes.items():
+            with self.subTest(theme=tid):
+                self.assertIs(theme["placeholder"], False)
+                system = [k for k, v in t.flat_values(theme).items() if isinstance(v, dict) and "system" in v]
+                self.assertEqual(system, [])
+                for text in (theme["name"], theme["note"]):
+                    for banned in BANNED:
+                        self.assertNotIn(banned, text.lower())
+
+    def test_only_the_shaded_themes_g1_recorded_are_shaded(self):
+        self.assertEqual({tid: th["knobFinish"] for tid, th in self.themes.items()},
+                         {tid: "shaded" if tid == "console" else "flat" for tid in ORDER})
+
+    def test_body_text_reads_on_every_surface(self):
+        for tid, theme in self.themes.items():
+            v = t.flat_values(theme)
+            base = (1.0, 1.0, 1.0, 1.0) if theme["appearance"] == "light" else (0.0, 0.0, 0.0, 1.0)
+            for surface in ("window", "panel", "raised", "inset"):
+                with self.subTest(theme=tid, surface=surface):
+                    bg = t.over(t.rgba(v[f"surface.{surface}"]), base)
+                    fg = t.over(t.rgba(v["text.primary"]), bg)
+                    self.assertGreaterEqual(t.contrast_ratio(fg, bg), 4.5)
+
+    def test_style_follows_g1(self):
+        self.assertEqual(list(self.data["styles"]), STYLE_FIELDS)
+        for tid, theme in self.themes.items():
+            with self.subTest(theme=tid):
+                self.assertEqual(theme["style"], dict(zip(STYLE_FIELDS, STYLES[tid])))
+                # Square corners are the themes whose radius tokens are all 0.
+                square = all(r == 0 for r in theme["values"]["radius"].values())
+                self.assertEqual(theme["style"]["corners"], "square" if square else "rounded")
+        self.assertEqual(self.themes["symbiotic"]["values"]["type"]["label"]["weight"], "bold")
+
+    def test_flat_takes_accent_a_and_no_candidates_reach_the_tokens(self):
+        v = t.flat_values(self.themes["flat"])
+        self.assertEqual((v["accent.accent"], v["surface.selection"], v["surface.focusRing"], v["graph.fill"]),
+                         ("#2F5FC4", "#2F5FC4", "#2F5FC4", "#2F5FC429"))
+        self.assertEqual(v["strip.master"], "#3D3D3D")
+        # Owner changes at G1 round 1: Flat's type and icon stroke.
+        self.assertEqual(self.themes["flat"]["values"]["iconStroke"], {"s16": 1.6, "s24": 2.0, "s32": 2.4})
+        self.assertEqual((v["type.title"], v["type.display"], v["type.label"]),
+                         ({"size": 20, "weight": "light"}, {"size": 42, "weight": "light"},
+                          {"size": 11, "weight": "semibold"}))
+        self.assertNotIn("candidates", (ROOT / "tokens" / "tokens.json").read_text(encoding="utf-8"))
+
+    def test_piano_keys_are_white_and_black_and_bands_only_on_console(self):
+        for tid, theme in self.themes.items():
+            v = t.flat_values(theme)
+            with self.subTest(theme=tid):
+                self.assertGreater(t.luminance(t.rgba(v["keys.white"])), 0.8)
+                self.assertLess(t.luminance(t.rgba(v["keys.black"])), 0.05)
+                bands = [v["band.light"], v["band.dark"]]
+                if tid == "console":
+                    self.assertNotIn(CLEAR, bands)
+                else:
+                    self.assertEqual(bands, [CLEAR, CLEAR])
 
     def test_spec_groups_are_present(self):
         with open(ROOT / "tokens" / "tokens.json", encoding="utf-8") as f:
             groups = json.load(f)["tokens"]
         self.assertEqual(sorted(groups), sorted(["surface", "text", "accent", "state", "meter", "graph", "control",
-                                                 "strip", "brand", "spacing", "radius", "iconStroke", "type"]))
+                                                 "strip", "brand", "spacing", "radius", "iconStroke", "type",
+                                                 "knob", "fader", "relief", "swatch", "keys", "readout", "band"]))
+        new = {g for g, spec in groups.items() if spec.get("since") == "0.2.0"}
+        self.assertEqual(new, {"knob", "fader", "relief", "swatch", "keys", "readout", "band"})
+        self.assertEqual(list(groups["swatch"]["items"]),
+                         ["red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"])
         self.assertEqual(list(groups["iconStroke"]["items"]), ["s16", "s24", "s32"])
         self.assertEqual(list(groups["control"]["items"]),
                          ["gain", "eqLow", "eqLowMid", "eqHighMid", "eqHigh", "send", "pan", "dynamics", "filter"])
@@ -281,12 +448,14 @@ class RepositoryTokens(unittest.TestCase):
         v = t.flat_values(self.themes["symbiotic"])
         self.assertEqual(v["surface.window"], BRAND["cyan"])
         self.assertEqual(v["surface.panel"], BRAND["paper"])
-        self.assertEqual(v["surface.raised"], BRAND["gold"])
+        # Owner changes at G1 round 1: a neutral raised surface and a darker gold bus bar.
+        self.assertEqual(v["surface.raised"], "#EFEFEF")
+        self.assertEqual(v["strip.bus"], "#B08300")
         self.assertEqual(v["surface.selection"], BRAND["gold"])
         self.assertEqual(v["surface.separator"], BRAND["rule"])
         self.assertEqual(v["text.primary"], BRAND["ink"])
         self.assertEqual(v["accent.accent"], BRAND["cyanInk"])
-        self.assertIn("symbioticaudio.org", self.themes["symbiotic"]["note"])
+        self.assertIn("from the symbioticaudio.org site palette", self.themes["symbiotic"]["note"])
 
     def test_classic_light_is_not_seeded_from_the_brand_palette(self):
         v = t.flat_values(self.themes["classic-light"])

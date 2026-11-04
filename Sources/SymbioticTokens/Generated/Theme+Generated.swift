@@ -10,8 +10,14 @@ import CoreGraphics
 public struct Theme: Sendable, Hashable, Identifiable {
     /// Neutral theme ID, e.g. "classic-light".
     public let id: String
+    /// The name shown to the user, e.g. "Classic Light"; the ID when none was given.
+    public let name: String
     public let appearance: ThemeAppearance
-    /// True while the theme still has rough placeholder values (replaced in VizDAW SP7).
+    /// How knob caps are drawn (since 0.2.0).
+    public let knobFinish: KnobFinish
+    /// The theme's drawing choices: label case, fonts, corners, bands, skirts, caps (since 0.2.0).
+    public let style: ThemeStyle
+    /// True for a theme with rough placeholder values; no built-in theme is one since 0.2.0.
     public let isPlaceholder: Bool
     public let surface: SurfaceColors
     public let text: TextColors
@@ -26,12 +32,23 @@ public struct Theme: Sendable, Hashable, Identifiable {
     public let radius: RadiusMetrics
     public let iconStroke: IconStrokeMetrics
     public let type: TypeStyles
+    public let knob: KnobColors
+    public let fader: FaderColors
+    public let relief: ReliefColors
+    public let swatch: SwatchColors
+    public let keys: KeysColors
+    public let readout: ReadoutColors
+    public let band: BandColors
 
     /// System colours in the colour groups are re-pinned to `appearance`, so the theme,
     /// not where a colour was copied from, decides whether they resolve light or dark.
+    /// Groups, `name`, `knobFinish` and `style` added since 0.1.0 have defaults, so 0.1.0 calls still build.
     public init(
         id: String,
+        name: String? = nil,
         appearance: ThemeAppearance,
+        knobFinish: KnobFinish = .flat,
+        style: ThemeStyle = ThemeStyle(),
         isPlaceholder: Bool = false,
         surface: SurfaceColors,
         text: TextColors,
@@ -45,10 +62,20 @@ public struct Theme: Sendable, Hashable, Identifiable {
         spacing: SpacingMetrics,
         radius: RadiusMetrics,
         iconStroke: IconStrokeMetrics,
-        type: TypeStyles
+        type: TypeStyles,
+        knob: KnobColors = .classicLight,
+        fader: FaderColors = .classicLight,
+        relief: ReliefColors = .classicLight,
+        swatch: SwatchColors = .classicLight,
+        keys: KeysColors = .classicLight,
+        readout: ReadoutColors = .classicLight,
+        band: BandColors = .classicLight
     ) {
         self.id = id
+        self.name = name ?? id
         self.appearance = appearance
+        self.knobFinish = knobFinish
+        self.style = style
         self.isPlaceholder = isPlaceholder
         self.surface = surface.pinned(to: appearance)
         self.text = text.pinned(to: appearance)
@@ -63,6 +90,13 @@ public struct Theme: Sendable, Hashable, Identifiable {
         self.radius = radius
         self.iconStroke = iconStroke
         self.type = type
+        self.knob = knob.pinned(to: appearance)
+        self.fader = fader.pinned(to: appearance)
+        self.relief = relief.pinned(to: appearance)
+        self.swatch = swatch.pinned(to: appearance)
+        self.keys = keys.pinned(to: appearance)
+        self.readout = readout.pinned(to: appearance)
+        self.band = band.pinned(to: appearance)
     }
 }
 
@@ -534,368 +568,352 @@ extension Theme {
         }
     }
 
+    public struct KnobColors: Sendable, Hashable {
+        /// Knob skirt: the ring around the cap
+        public let skirt: ThemeColor
+        /// Knob cap
+        public let cap: ThemeColor
+        /// Unlit part of the knob's value arc
+        public let track: ThemeColor
+        /// Knob pointer line
+        public let indicator: ThemeColor
+
+        public init(
+            skirt: ThemeColor,
+            cap: ThemeColor,
+            track: ThemeColor,
+            indicator: ThemeColor
+        ) {
+            self.skirt = skirt
+            self.cap = cap
+            self.track = track
+            self.indicator = indicator
+        }
+
+        /// The same colours, with every system colour resolved in `appearance`.
+        public func pinned(to appearance: ThemeAppearance) -> KnobColors {
+            KnobColors(
+                skirt: self.skirt.pinned(to: appearance),
+                cap: self.cap.pinned(to: appearance),
+                track: self.track.pinned(to: appearance),
+                indicator: self.indicator.pinned(to: appearance)
+            )
+        }
+
+        /// The values of theme classic-light: the default for themes built before 0.2.0.
+        public static let classicLight = KnobColors(
+            skirt: ThemeColor(hex: 0xB8B8B8FF),
+            cap: ThemeColor(hex: 0xF4F4F4FF),
+            track: ThemeColor(hex: 0x8E8E8EFF),
+            indicator: ThemeColor(hex: 0x000000FF)
+        )
+    }
+
+    public struct FaderColors: Sendable, Hashable {
+        /// Fader slot the cap travels in
+        public let well: ThemeColor
+        /// Fader dB scale marks and numbers
+        public let scale: ThemeColor
+        /// Centre line across the fader cap
+        public let capLine: ThemeColor
+
+        public init(
+            well: ThemeColor,
+            scale: ThemeColor,
+            capLine: ThemeColor
+        ) {
+            self.well = well
+            self.scale = scale
+            self.capLine = capLine
+        }
+
+        /// The same colours, with every system colour resolved in `appearance`.
+        public func pinned(to appearance: ThemeAppearance) -> FaderColors {
+            FaderColors(
+                well: self.well.pinned(to: appearance),
+                scale: self.scale.pinned(to: appearance),
+                capLine: self.capLine.pinned(to: appearance)
+            )
+        }
+
+        /// The values of theme classic-light: the default for themes built before 0.2.0.
+        public static let classicLight = FaderColors(
+            well: ThemeColor(hex: 0x2E2E2EFF),
+            scale: ThemeColor(hex: 0x2A2A2AFF),
+            capLine: ThemeColor(hex: 0x000000FF)
+        )
+    }
+
+    public struct ReliefColors: Sendable, Hashable {
+        /// Shaded finish: light edge (clear in a flat theme)
+        public let highlight: ThemeColor
+        /// Shaded finish: dark edge and drop shadow (clear in a flat theme)
+        public let shadow: ThemeColor
+        /// Shaded finish: top of a knob or fader cap gradient (clear in a flat theme)
+        public let capTop: ThemeColor
+        /// Shaded finish: bottom of a knob or fader cap gradient (clear in a flat theme)
+        public let capBottom: ThemeColor
+        /// Shaded finish: top of the strip panel gradient (clear in a flat theme)
+        public let panelTop: ThemeColor
+        /// Shaded finish: bottom of the strip panel gradient (clear in a flat theme)
+        public let panelBottom: ThemeColor
+
+        public init(
+            highlight: ThemeColor,
+            shadow: ThemeColor,
+            capTop: ThemeColor,
+            capBottom: ThemeColor,
+            panelTop: ThemeColor,
+            panelBottom: ThemeColor
+        ) {
+            self.highlight = highlight
+            self.shadow = shadow
+            self.capTop = capTop
+            self.capBottom = capBottom
+            self.panelTop = panelTop
+            self.panelBottom = panelBottom
+        }
+
+        /// The same colours, with every system colour resolved in `appearance`.
+        public func pinned(to appearance: ThemeAppearance) -> ReliefColors {
+            ReliefColors(
+                highlight: self.highlight.pinned(to: appearance),
+                shadow: self.shadow.pinned(to: appearance),
+                capTop: self.capTop.pinned(to: appearance),
+                capBottom: self.capBottom.pinned(to: appearance),
+                panelTop: self.panelTop.pinned(to: appearance),
+                panelBottom: self.panelBottom.pinned(to: appearance)
+            )
+        }
+
+        /// The values of theme classic-light: the default for themes built before 0.2.0.
+        public static let classicLight = ReliefColors(
+            highlight: ThemeColor(hex: 0x00000000),
+            shadow: ThemeColor(hex: 0x00000000),
+            capTop: ThemeColor(hex: 0x00000000),
+            capBottom: ThemeColor(hex: 0x00000000),
+            panelTop: ThemeColor(hex: 0x00000000),
+            panelBottom: ThemeColor(hex: 0x00000000)
+        )
+    }
+
+    public struct SwatchColors: Sendable, Hashable {
+        /// User strip colour and piano-roll lane colour: red
+        public let red: ThemeColor
+        /// User strip colour and piano-roll lane colour: orange
+        public let orange: ThemeColor
+        /// User strip colour and piano-roll lane colour: yellow
+        public let yellow: ThemeColor
+        /// User strip colour and piano-roll lane colour: green
+        public let green: ThemeColor
+        /// User strip colour and piano-roll lane colour: teal
+        public let teal: ThemeColor
+        /// User strip colour and piano-roll lane colour: blue
+        public let blue: ThemeColor
+        /// User strip colour and piano-roll lane colour: purple
+        public let purple: ThemeColor
+        /// User strip colour and piano-roll lane colour: pink
+        public let pink: ThemeColor
+
+        public init(
+            red: ThemeColor,
+            orange: ThemeColor,
+            yellow: ThemeColor,
+            green: ThemeColor,
+            teal: ThemeColor,
+            blue: ThemeColor,
+            purple: ThemeColor,
+            pink: ThemeColor
+        ) {
+            self.red = red
+            self.orange = orange
+            self.yellow = yellow
+            self.green = green
+            self.teal = teal
+            self.blue = blue
+            self.purple = purple
+            self.pink = pink
+        }
+
+        /// The same colours, with every system colour resolved in `appearance`.
+        public func pinned(to appearance: ThemeAppearance) -> SwatchColors {
+            SwatchColors(
+                red: self.red.pinned(to: appearance),
+                orange: self.orange.pinned(to: appearance),
+                yellow: self.yellow.pinned(to: appearance),
+                green: self.green.pinned(to: appearance),
+                teal: self.teal.pinned(to: appearance),
+                blue: self.blue.pinned(to: appearance),
+                purple: self.purple.pinned(to: appearance),
+                pink: self.pink.pinned(to: appearance)
+            )
+        }
+
+        /// The values of theme classic-light: the default for themes built before 0.2.0.
+        public static let classicLight = SwatchColors(
+            red: ThemeColor(hex: 0xC8201CFF),
+            orange: ThemeColor(hex: 0xC25A00FF),
+            yellow: ThemeColor(hex: 0x8F7400FF),
+            green: ThemeColor(hex: 0x25822EFF),
+            teal: ThemeColor(hex: 0x00807EFF),
+            blue: ThemeColor(hex: 0x1F5FD0FF),
+            purple: ThemeColor(hex: 0x7A35C2FF),
+            pink: ThemeColor(hex: 0xC0287AFF)
+        )
+    }
+
+    public struct KeysColors: Sendable, Hashable {
+        /// Piano white keys (white in every theme)
+        public let white: ThemeColor
+        /// Piano black keys and key labels (black in every theme)
+        public let black: ThemeColor
+
+        public init(
+            white: ThemeColor,
+            black: ThemeColor
+        ) {
+            self.white = white
+            self.black = black
+        }
+
+        /// The same colours, with every system colour resolved in `appearance`.
+        public func pinned(to appearance: ThemeAppearance) -> KeysColors {
+            KeysColors(
+                white: self.white.pinned(to: appearance),
+                black: self.black.pinned(to: appearance)
+            )
+        }
+
+        /// The values of theme classic-light: the default for themes built before 0.2.0.
+        public static let classicLight = KeysColors(
+            white: ThemeColor(hex: 0xFFFFFFFF),
+            black: ThemeColor(hex: 0x1A1A1AFF)
+        )
+    }
+
+    public struct ReadoutColors: Sendable, Hashable {
+        /// Number boxes and the transport display
+        public let background: ThemeColor
+        /// Text on a readout
+        public let text: ThemeColor
+
+        public init(
+            background: ThemeColor,
+            text: ThemeColor
+        ) {
+            self.background = background
+            self.text = text
+        }
+
+        /// The same colours, with every system colour resolved in `appearance`.
+        public func pinned(to appearance: ThemeAppearance) -> ReadoutColors {
+            ReadoutColors(
+                background: self.background.pinned(to: appearance),
+                text: self.text.pinned(to: appearance)
+            )
+        }
+
+        /// The values of theme classic-light: the default for themes built before 0.2.0.
+        public static let classicLight = ReadoutColors(
+            background: ThemeColor(hex: 0xFFFFFFFF),
+            text: ThemeColor(hex: 0x000000FF)
+        )
+    }
+
+    public struct BandColors: Sendable, Hashable {
+        /// Light section band behind a strip's sends (clear outside a banded theme)
+        public let light: ThemeColor
+        /// Dark section band behind a strip's EQ, inserts and pan (clear outside a banded theme)
+        public let dark: ThemeColor
+
+        public init(
+            light: ThemeColor,
+            dark: ThemeColor
+        ) {
+            self.light = light
+            self.dark = dark
+        }
+
+        /// The same colours, with every system colour resolved in `appearance`.
+        public func pinned(to appearance: ThemeAppearance) -> BandColors {
+            BandColors(
+                light: self.light.pinned(to: appearance),
+                dark: self.dark.pinned(to: appearance)
+            )
+        }
+
+        /// The values of theme classic-light: the default for themes built before 0.2.0.
+        public static let classicLight = BandColors(
+            light: ThemeColor(hex: 0x00000000),
+            dark: ThemeColor(hex: 0x00000000)
+        )
+    }
+
     public static let classicLight = Theme(
         id: "classic-light",
+        name: "Classic Light",
         appearance: .light,
+        knobFinish: .flat,
+        style: ThemeStyle(labels: .plain, legendFamily: .system, numberFamily: .system, corners: .rounded, panelBands: .plain, knobSkirt: .plain, capStyle: .outlined, tile: .bar),
         isPlaceholder: false,
         surface: SurfaceColors(
-            window: ThemeColor(system: .windowBackgroundColor, fallback: 0xECECECFF, appearance: .light),
-            panel: ThemeColor(system: .controlBackgroundColor, fallback: 0xFFFFFFFF, appearance: .light),
-            raised: ThemeColor(system: .controlColor, fallback: 0xFFFFFFFF, appearance: .light),
-            inset: ThemeColor(system: .underPageBackgroundColor, fallback: 0xE3E3E3FF, appearance: .light),
-            separator: ThemeColor(system: .separatorColor, fallback: 0x0000001A, appearance: .light),
-            selection: ThemeColor(system: .selectedContentBackgroundColor, fallback: 0x0063E1FF, appearance: .light),
-            focusRing: ThemeColor(system: .keyboardFocusIndicatorColor, fallback: 0x0067F43F, appearance: .light)
-        ),
-        text: TextColors(
-            primary: ThemeColor(system: .labelColor, fallback: 0x000000D9, appearance: .light),
-            secondary: ThemeColor(system: .secondaryLabelColor, fallback: 0x00000080, appearance: .light),
-            disabled: ThemeColor(system: .tertiaryLabelColor, fallback: 0x00000042, appearance: .light),
-            inverse: ThemeColor(system: .alternateSelectedControlTextColor, fallback: 0xFFFFFFFF, appearance: .light)
-        ),
-        accent: AccentColors(
-            accent: ThemeColor(system: .controlAccentColor, fallback: 0x007AFFFF, appearance: .light),
-            onAccent: ThemeColor(system: .alternateSelectedControlTextColor, fallback: 0xFFFFFFFF, appearance: .light)
-        ),
-        state: StateColors(
-            record: ThemeColor(system: .systemRed, fallback: 0xFF3B30FF, appearance: .light),
-            play: ThemeColor(system: .systemGreen, fallback: 0x28CD41FF, appearance: .light),
-            solo: ThemeColor(system: .systemYellow, fallback: 0xFFCC00FF, appearance: .light),
-            mute: ThemeColor(system: .systemBlue, fallback: 0x007AFFFF, appearance: .light),
-            warning: ThemeColor(system: .systemOrange, fallback: 0xFF9500FF, appearance: .light),
-            error: ThemeColor(system: .systemRed, fallback: 0xFF3B30FF, appearance: .light),
-            offline: ThemeColor(system: .systemGray, fallback: 0x8E8E93FF, appearance: .light)
-        ),
-        meter: MeterColors(
-            background: ThemeColor(hex: 0x2B2B2BFF),
-            low: ThemeColor(hex: 0x34C759FF),
-            mid: ThemeColor(hex: 0xFFCC00FF),
-            high: ThemeColor(hex: 0xFF9500FF),
-            clip: ThemeColor(hex: 0xFF3B30FF)
-        ),
-        graph: GraphColors(
-            line: ThemeColor(system: .controlAccentColor, fallback: 0x007AFFFF, appearance: .light),
-            fill: ThemeColor(hex: 0x007AFF33),
-            grid: ThemeColor(hex: 0x00000014),
-            handle: ThemeColor(hex: 0x3C3C43FF),
-            handleSelected: ThemeColor(system: .controlAccentColor, fallback: 0x007AFFFF, appearance: .light)
-        ),
-        control: ControlColors(
-            gain: ThemeColor(hex: 0x8E8E93FF),
-            eqLow: ThemeColor(hex: 0xE5534BFF),
-            eqLowMid: ThemeColor(hex: 0xE3A21AFF),
-            eqHighMid: ThemeColor(hex: 0x3FB950FF),
-            eqHigh: ThemeColor(hex: 0x4C8DF6FF),
-            send: ThemeColor(hex: 0xA371F7FF),
-            pan: ThemeColor(hex: 0x39C5CFFF),
-            dynamics: ThemeColor(hex: 0xF778BAFF),
-            filter: ThemeColor(hex: 0xDB8B0BFF)
-        ),
-        strip: StripColors(
-            channel: ThemeColor(hex: 0x6E7681FF),
-            instrument: ThemeColor(hex: 0x3FB950FF),
-            auxReturn: ThemeColor(hex: 0xA371F7FF),
-            bus: ThemeColor(hex: 0xE3A21AFF),
-            master: ThemeColor(hex: 0xE5534BFF)
-        ),
-        brand: BrandColors(
-            gold: Brand.gold,
-            cyan: Brand.cyan,
-            cyanInk: Brand.cyanInk,
-            ink: Brand.ink,
-            paper: Brand.paper,
-            rule: Brand.rule
-        ),
-        spacing: SpacingMetrics(
-            xxs: 2,
-            xs: 4,
-            s: 8,
-            m: 12,
-            l: 16,
-            xl: 24
-        ),
-        radius: RadiusMetrics(
-            none: 0,
-            s: 3,
-            m: 6,
-            l: 10
-        ),
-        iconStroke: IconStrokeMetrics(
-            s16: 1,
-            s24: 1.2,
-            s32: 1.6
-        ),
-        type: TypeStyles(
-            caption: TypeStyle(size: 10, weight: .regular),
-            body: TypeStyle(size: 13, weight: .regular),
-            label: TypeStyle(size: 11, weight: .medium),
-            title: TypeStyle(size: 15, weight: .semibold),
-            display: TypeStyle(size: 24, weight: .bold)
-        )
-    )
-
-    public static let studioDark = Theme(
-        id: "studio-dark",
-        appearance: .dark,
-        isPlaceholder: false,
-        surface: SurfaceColors(
-            window: ThemeColor(system: .windowBackgroundColor, fallback: 0x323232FF, appearance: .dark),
-            panel: ThemeColor(system: .controlBackgroundColor, fallback: 0x1E1E1EFF, appearance: .dark),
-            raised: ThemeColor(system: .controlColor, fallback: 0x3C3C3CFF, appearance: .dark),
-            inset: ThemeColor(system: .underPageBackgroundColor, fallback: 0x282828FF, appearance: .dark),
-            separator: ThemeColor(system: .separatorColor, fallback: 0xFFFFFF1A, appearance: .dark),
-            selection: ThemeColor(system: .selectedContentBackgroundColor, fallback: 0x0058D0FF, appearance: .dark),
-            focusRing: ThemeColor(system: .keyboardFocusIndicatorColor, fallback: 0x1AA9FF4C, appearance: .dark)
-        ),
-        text: TextColors(
-            primary: ThemeColor(system: .labelColor, fallback: 0xFFFFFFD9, appearance: .dark),
-            secondary: ThemeColor(system: .secondaryLabelColor, fallback: 0xFFFFFF8C, appearance: .dark),
-            disabled: ThemeColor(system: .tertiaryLabelColor, fallback: 0xFFFFFF40, appearance: .dark),
-            inverse: ThemeColor(system: .alternateSelectedControlTextColor, fallback: 0xFFFFFFFF, appearance: .dark)
-        ),
-        accent: AccentColors(
-            accent: ThemeColor(system: .controlAccentColor, fallback: 0x0A84FFFF, appearance: .dark),
-            onAccent: ThemeColor(system: .alternateSelectedControlTextColor, fallback: 0xFFFFFFFF, appearance: .dark)
-        ),
-        state: StateColors(
-            record: ThemeColor(system: .systemRed, fallback: 0xFF453AFF, appearance: .dark),
-            play: ThemeColor(system: .systemGreen, fallback: 0x32D74BFF, appearance: .dark),
-            solo: ThemeColor(system: .systemYellow, fallback: 0xFFD60AFF, appearance: .dark),
-            mute: ThemeColor(system: .systemBlue, fallback: 0x0A84FFFF, appearance: .dark),
-            warning: ThemeColor(system: .systemOrange, fallback: 0xFF9F0AFF, appearance: .dark),
-            error: ThemeColor(system: .systemRed, fallback: 0xFF453AFF, appearance: .dark),
-            offline: ThemeColor(system: .systemGray, fallback: 0x98989DFF, appearance: .dark)
-        ),
-        meter: MeterColors(
-            background: ThemeColor(hex: 0x141414FF),
-            low: ThemeColor(hex: 0x30D158FF),
-            mid: ThemeColor(hex: 0xFFD60AFF),
-            high: ThemeColor(hex: 0xFF9F0AFF),
-            clip: ThemeColor(hex: 0xFF453AFF)
-        ),
-        graph: GraphColors(
-            line: ThemeColor(system: .controlAccentColor, fallback: 0x0A84FFFF, appearance: .dark),
-            fill: ThemeColor(hex: 0x0A84FF40),
-            grid: ThemeColor(hex: 0xFFFFFF1A),
-            handle: ThemeColor(hex: 0xE5E5E7FF),
-            handleSelected: ThemeColor(system: .controlAccentColor, fallback: 0x0A84FFFF, appearance: .dark)
-        ),
-        control: ControlColors(
-            gain: ThemeColor(hex: 0x8E8E93FF),
-            eqLow: ThemeColor(hex: 0xE5534BFF),
-            eqLowMid: ThemeColor(hex: 0xE3A21AFF),
-            eqHighMid: ThemeColor(hex: 0x3FB950FF),
-            eqHigh: ThemeColor(hex: 0x4C8DF6FF),
-            send: ThemeColor(hex: 0xA371F7FF),
-            pan: ThemeColor(hex: 0x39C5CFFF),
-            dynamics: ThemeColor(hex: 0xF778BAFF),
-            filter: ThemeColor(hex: 0xDB8B0BFF)
-        ),
-        strip: StripColors(
-            channel: ThemeColor(hex: 0x6E7681FF),
-            instrument: ThemeColor(hex: 0x3FB950FF),
-            auxReturn: ThemeColor(hex: 0xA371F7FF),
-            bus: ThemeColor(hex: 0xE3A21AFF),
-            master: ThemeColor(hex: 0xE5534BFF)
-        ),
-        brand: BrandColors(
-            gold: Brand.gold,
-            cyan: Brand.cyan,
-            cyanInk: Brand.cyanInk,
-            ink: Brand.ink,
-            paper: Brand.paper,
-            rule: Brand.rule
-        ),
-        spacing: SpacingMetrics(
-            xxs: 2,
-            xs: 4,
-            s: 8,
-            m: 12,
-            l: 16,
-            xl: 24
-        ),
-        radius: RadiusMetrics(
-            none: 0,
-            s: 3,
-            m: 6,
-            l: 10
-        ),
-        iconStroke: IconStrokeMetrics(
-            s16: 1,
-            s24: 1.2,
-            s32: 1.6
-        ),
-        type: TypeStyles(
-            caption: TypeStyle(size: 10, weight: .regular),
-            body: TypeStyle(size: 13, weight: .regular),
-            label: TypeStyle(size: 11, weight: .medium),
-            title: TypeStyle(size: 15, weight: .semibold),
-            display: TypeStyle(size: 24, weight: .bold)
-        )
-    )
-
-    public static let flat = Theme(
-        id: "flat",
-        appearance: .light,
-        isPlaceholder: true,
-        surface: SurfaceColors(
-            window: ThemeColor(hex: 0xF2F2F2FF),
-            panel: ThemeColor(hex: 0xFFFFFFFF),
-            raised: ThemeColor(hex: 0xE6E6E6FF),
-            inset: ThemeColor(hex: 0xD9D9D9FF),
-            separator: ThemeColor(hex: 0xCCCCCCFF),
-            selection: ThemeColor(hex: 0x0078D7FF),
-            focusRing: ThemeColor(hex: 0x000000FF)
+            window: ThemeColor(hex: 0xCFCFCFFF),
+            panel: ThemeColor(hex: 0xDDDDDDFF),
+            raised: ThemeColor(hex: 0xEEEEEEFF),
+            inset: ThemeColor(hex: 0xFFFFFFFF),
+            separator: ThemeColor(hex: 0x7A7A7AFF),
+            selection: ThemeColor(hex: 0x1F4FBFFF),
+            focusRing: ThemeColor(hex: 0x1F4FBFFF)
         ),
         text: TextColors(
             primary: ThemeColor(hex: 0x000000FF),
-            secondary: ThemeColor(hex: 0x595959FF),
-            disabled: ThemeColor(hex: 0xA6A6A6FF),
+            secondary: ThemeColor(hex: 0x3A3A3AFF),
+            disabled: ThemeColor(hex: 0x8A8A8AFF),
             inverse: ThemeColor(hex: 0xFFFFFFFF)
         ),
         accent: AccentColors(
-            accent: ThemeColor(hex: 0x0078D7FF),
+            accent: ThemeColor(hex: 0x1F4FBFFF),
             onAccent: ThemeColor(hex: 0xFFFFFFFF)
         ),
         state: StateColors(
-            record: ThemeColor(hex: 0xE81123FF),
-            play: ThemeColor(hex: 0x107C10FF),
-            solo: ThemeColor(hex: 0xFFB900FF),
-            mute: ThemeColor(hex: 0x0078D7FF),
-            warning: ThemeColor(hex: 0xFF8C00FF),
-            error: ThemeColor(hex: 0xE81123FF),
-            offline: ThemeColor(hex: 0x767676FF)
+            record: ThemeColor(hex: 0xD81010FF),
+            play: ThemeColor(hex: 0x00860AFF),
+            solo: ThemeColor(hex: 0xF2CC00FF),
+            mute: ThemeColor(hex: 0xEE7A00FF),
+            warning: ThemeColor(hex: 0x9A5200FF),
+            error: ThemeColor(hex: 0xB80000FF),
+            offline: ThemeColor(hex: 0x7A7A7AFF)
         ),
         meter: MeterColors(
-            background: ThemeColor(hex: 0x1F1F1FFF),
-            low: ThemeColor(hex: 0x107C10FF),
-            mid: ThemeColor(hex: 0xFFB900FF),
-            high: ThemeColor(hex: 0xFF8C00FF),
-            clip: ThemeColor(hex: 0xE81123FF)
+            background: ThemeColor(hex: 0x1A1A1AFF),
+            low: ThemeColor(hex: 0x10C030FF),
+            mid: ThemeColor(hex: 0xF0D800FF),
+            high: ThemeColor(hex: 0xFF8A00FF),
+            clip: ThemeColor(hex: 0xFF2A1AFF)
         ),
         graph: GraphColors(
-            line: ThemeColor(hex: 0x0078D7FF),
-            fill: ThemeColor(hex: 0x0078D733),
-            grid: ThemeColor(hex: 0x0000001A),
+            line: ThemeColor(hex: 0x1A1A1AFF),
+            fill: ThemeColor(hex: 0x9FBDEBFF),
+            grid: ThemeColor(hex: 0x00000030),
             handle: ThemeColor(hex: 0x000000FF),
-            handleSelected: ThemeColor(hex: 0x0078D7FF)
+            handleSelected: ThemeColor(hex: 0x1F4FBFFF)
         ),
         control: ControlColors(
-            gain: ThemeColor(hex: 0x767676FF),
-            eqLow: ThemeColor(hex: 0xE81123FF),
-            eqLowMid: ThemeColor(hex: 0xFF8C00FF),
-            eqHighMid: ThemeColor(hex: 0x107C10FF),
-            eqHigh: ThemeColor(hex: 0x0078D7FF),
-            send: ThemeColor(hex: 0x881798FF),
-            pan: ThemeColor(hex: 0x00B7C3FF),
-            dynamics: ThemeColor(hex: 0xE3008CFF),
-            filter: ThemeColor(hex: 0xCA5010FF)
+            gain: ThemeColor(hex: 0x5E5E5EFF),
+            eqLow: ThemeColor(hex: 0xC81818FF),
+            eqLowMid: ThemeColor(hex: 0xD07000FF),
+            eqHighMid: ThemeColor(hex: 0x1F8A1FFF),
+            eqHigh: ThemeColor(hex: 0x1F5FD0FF),
+            send: ThemeColor(hex: 0x7A2FBFFF),
+            pan: ThemeColor(hex: 0x0070B8FF),
+            dynamics: ThemeColor(hex: 0xB0006AFF),
+            filter: ThemeColor(hex: 0x8A5A00FF)
         ),
         strip: StripColors(
-            channel: ThemeColor(hex: 0x767676FF),
-            instrument: ThemeColor(hex: 0x107C10FF),
-            auxReturn: ThemeColor(hex: 0x881798FF),
-            bus: ThemeColor(hex: 0xFF8C00FF),
-            master: ThemeColor(hex: 0xE81123FF)
-        ),
-        brand: BrandColors(
-            gold: Brand.gold,
-            cyan: Brand.cyan,
-            cyanInk: Brand.cyanInk,
-            ink: Brand.ink,
-            paper: Brand.paper,
-            rule: Brand.rule
-        ),
-        spacing: SpacingMetrics(
-            xxs: 2,
-            xs: 4,
-            s: 8,
-            m: 12,
-            l: 16,
-            xl: 24
-        ),
-        radius: RadiusMetrics(
-            none: 0,
-            s: 0,
-            m: 0,
-            l: 0
-        ),
-        iconStroke: IconStrokeMetrics(
-            s16: 1,
-            s24: 1.2,
-            s32: 1.6
-        ),
-        type: TypeStyles(
-            caption: TypeStyle(size: 10, weight: .regular),
-            body: TypeStyle(size: 13, weight: .regular),
-            label: TypeStyle(size: 11, weight: .medium),
-            title: TypeStyle(size: 15, weight: .semibold),
-            display: TypeStyle(size: 24, weight: .bold)
-        )
-    )
-
-    public static let console = Theme(
-        id: "console",
-        appearance: .dark,
-        isPlaceholder: true,
-        surface: SurfaceColors(
-            window: ThemeColor(hex: 0x1A1C1FFF),
-            panel: ThemeColor(hex: 0x2A2D31FF),
-            raised: ThemeColor(hex: 0x3A3E44FF),
-            inset: ThemeColor(hex: 0x121315FF),
-            separator: ThemeColor(hex: 0x00000080),
-            selection: ThemeColor(hex: 0xC8A04066),
-            focusRing: ThemeColor(hex: 0xE0B850FF)
-        ),
-        text: TextColors(
-            primary: ThemeColor(hex: 0xE8E4DAFF),
-            secondary: ThemeColor(hex: 0xA8A398FF),
-            disabled: ThemeColor(hex: 0x5E5B55FF),
-            inverse: ThemeColor(hex: 0x121315FF)
-        ),
-        accent: AccentColors(
-            accent: ThemeColor(hex: 0xE0B850FF),
-            onAccent: ThemeColor(hex: 0x121315FF)
-        ),
-        state: StateColors(
-            record: ThemeColor(hex: 0xFF3030FF),
-            play: ThemeColor(hex: 0x40D060FF),
-            solo: ThemeColor(hex: 0xFFD040FF),
-            mute: ThemeColor(hex: 0xF08030FF),
-            warning: ThemeColor(hex: 0xFFB020FF),
-            error: ThemeColor(hex: 0xFF3030FF),
-            offline: ThemeColor(hex: 0x707070FF)
-        ),
-        meter: MeterColors(
-            background: ThemeColor(hex: 0x0A0A0AFF),
-            low: ThemeColor(hex: 0x30E060FF),
-            mid: ThemeColor(hex: 0xF0E040FF),
-            high: ThemeColor(hex: 0xFF9020FF),
-            clip: ThemeColor(hex: 0xFF2020FF)
-        ),
-        graph: GraphColors(
-            line: ThemeColor(hex: 0x60D0FFFF),
-            fill: ThemeColor(hex: 0x60D0FF33),
-            grid: ThemeColor(hex: 0xFFFFFF14),
-            handle: ThemeColor(hex: 0xE8E4DAFF),
-            handleSelected: ThemeColor(hex: 0xE0B850FF)
-        ),
-        control: ControlColors(
-            gain: ThemeColor(hex: 0xB0B0B0FF),
-            eqLow: ThemeColor(hex: 0xD04040FF),
-            eqLowMid: ThemeColor(hex: 0xD09030FF),
-            eqHighMid: ThemeColor(hex: 0x40A050FF),
-            eqHigh: ThemeColor(hex: 0x4080D0FF),
-            send: ThemeColor(hex: 0x9060C0FF),
-            pan: ThemeColor(hex: 0x40B0B0FF),
-            dynamics: ThemeColor(hex: 0xD060A0FF),
-            filter: ThemeColor(hex: 0xC07030FF)
-        ),
-        strip: StripColors(
-            channel: ThemeColor(hex: 0x808890FF),
-            instrument: ThemeColor(hex: 0x40A050FF),
-            auxReturn: ThemeColor(hex: 0x9060C0FF),
-            bus: ThemeColor(hex: 0xD09030FF),
+            channel: ThemeColor(hex: 0x8E8E8EFF),
+            instrument: ThemeColor(hex: 0x3FA34AFF),
+            auxReturn: ThemeColor(hex: 0x4A7AD0FF),
+            bus: ThemeColor(hex: 0xC99400FF),
             master: ThemeColor(hex: 0xD04040FF)
         ),
         brand: BrandColors(
@@ -931,17 +949,493 @@ extension Theme {
             label: TypeStyle(size: 11, weight: .medium),
             title: TypeStyle(size: 15, weight: .semibold),
             display: TypeStyle(size: 24, weight: .bold)
+        ),
+        knob: KnobColors(
+            skirt: ThemeColor(hex: 0xB8B8B8FF),
+            cap: ThemeColor(hex: 0xF4F4F4FF),
+            track: ThemeColor(hex: 0x8E8E8EFF),
+            indicator: ThemeColor(hex: 0x000000FF)
+        ),
+        fader: FaderColors(
+            well: ThemeColor(hex: 0x2E2E2EFF),
+            scale: ThemeColor(hex: 0x2A2A2AFF),
+            capLine: ThemeColor(hex: 0x000000FF)
+        ),
+        relief: ReliefColors(
+            highlight: ThemeColor(hex: 0x00000000),
+            shadow: ThemeColor(hex: 0x00000000),
+            capTop: ThemeColor(hex: 0x00000000),
+            capBottom: ThemeColor(hex: 0x00000000),
+            panelTop: ThemeColor(hex: 0x00000000),
+            panelBottom: ThemeColor(hex: 0x00000000)
+        ),
+        swatch: SwatchColors(
+            red: ThemeColor(hex: 0xC8201CFF),
+            orange: ThemeColor(hex: 0xC25A00FF),
+            yellow: ThemeColor(hex: 0x8F7400FF),
+            green: ThemeColor(hex: 0x25822EFF),
+            teal: ThemeColor(hex: 0x00807EFF),
+            blue: ThemeColor(hex: 0x1F5FD0FF),
+            purple: ThemeColor(hex: 0x7A35C2FF),
+            pink: ThemeColor(hex: 0xC0287AFF)
+        ),
+        keys: KeysColors(
+            white: ThemeColor(hex: 0xFFFFFFFF),
+            black: ThemeColor(hex: 0x1A1A1AFF)
+        ),
+        readout: ReadoutColors(
+            background: ThemeColor(hex: 0xFFFFFFFF),
+            text: ThemeColor(hex: 0x000000FF)
+        ),
+        band: BandColors(
+            light: ThemeColor(hex: 0x00000000),
+            dark: ThemeColor(hex: 0x00000000)
+        )
+    )
+
+    public static let studioDark = Theme(
+        id: "studio-dark",
+        name: "Studio Dark",
+        appearance: .dark,
+        knobFinish: .flat,
+        style: ThemeStyle(labels: .plain, legendFamily: .system, numberFamily: .system, corners: .rounded, panelBands: .plain, knobSkirt: .plain, capStyle: .outlined, tile: .bar),
+        isPlaceholder: false,
+        surface: SurfaceColors(
+            window: ThemeColor(hex: 0x222327FF),
+            panel: ThemeColor(hex: 0x2A2C30FF),
+            raised: ThemeColor(hex: 0x393C42FF),
+            inset: ThemeColor(hex: 0x1B1C1FFF),
+            separator: ThemeColor(hex: 0xFFFFFF1F),
+            selection: ThemeColor(hex: 0x2F66C2FF),
+            focusRing: ThemeColor(hex: 0x6AA6FFFF)
+        ),
+        text: TextColors(
+            primary: ThemeColor(hex: 0xE8EAEEFF),
+            secondary: ThemeColor(hex: 0xAEB3BCFF),
+            disabled: ThemeColor(hex: 0x6A6F78FF),
+            inverse: ThemeColor(hex: 0xFFFFFFFF)
+        ),
+        accent: AccentColors(
+            accent: ThemeColor(hex: 0x6AA6FFFF),
+            onAccent: ThemeColor(hex: 0x0D1117FF)
+        ),
+        state: StateColors(
+            record: ThemeColor(hex: 0xF25A55FF),
+            play: ThemeColor(hex: 0x4CC771FF),
+            solo: ThemeColor(hex: 0xF2C14EFF),
+            mute: ThemeColor(hex: 0xF0903FFF),
+            warning: ThemeColor(hex: 0xF2A43AFF),
+            error: ThemeColor(hex: 0xF25A55FF),
+            offline: ThemeColor(hex: 0x7E848EFF)
+        ),
+        meter: MeterColors(
+            background: ThemeColor(hex: 0x121315FF),
+            low: ThemeColor(hex: 0x3FC46AFF),
+            mid: ThemeColor(hex: 0xE2C443FF),
+            high: ThemeColor(hex: 0xF08C33FF),
+            clip: ThemeColor(hex: 0xFF4747FF)
+        ),
+        graph: GraphColors(
+            line: ThemeColor(hex: 0x93BCF2FF),
+            fill: ThemeColor(hex: 0x4E82CC59),
+            grid: ThemeColor(hex: 0xFFFFFF14),
+            handle: ThemeColor(hex: 0xE8EAEEFF),
+            handleSelected: ThemeColor(hex: 0xF2C14EFF)
+        ),
+        control: ControlColors(
+            gain: ThemeColor(hex: 0xAEB3BCFF),
+            eqLow: ThemeColor(hex: 0xE26E6AFF),
+            eqLowMid: ThemeColor(hex: 0xE2A453FF),
+            eqHighMid: ThemeColor(hex: 0x6CC68AFF),
+            eqHigh: ThemeColor(hex: 0x6AAAE8FF),
+            send: ThemeColor(hex: 0xA98CEAFF),
+            pan: ThemeColor(hex: 0x5EBCD8FF),
+            dynamics: ThemeColor(hex: 0xE27CB2FF),
+            filter: ThemeColor(hex: 0xD2A462FF)
+        ),
+        strip: StripColors(
+            channel: ThemeColor(hex: 0x8B919BFF),
+            instrument: ThemeColor(hex: 0x62A97BFF),
+            auxReturn: ThemeColor(hex: 0x6F91D0FF),
+            bus: ThemeColor(hex: 0xC9A253FF),
+            master: ThemeColor(hex: 0xC96B6DFF)
+        ),
+        brand: BrandColors(
+            gold: Brand.gold,
+            cyan: Brand.cyan,
+            cyanInk: Brand.cyanInk,
+            ink: Brand.ink,
+            paper: Brand.paper,
+            rule: Brand.rule
+        ),
+        spacing: SpacingMetrics(
+            xxs: 2,
+            xs: 4,
+            s: 8,
+            m: 12,
+            l: 16,
+            xl: 24
+        ),
+        radius: RadiusMetrics(
+            none: 0,
+            s: 3,
+            m: 6,
+            l: 10
+        ),
+        iconStroke: IconStrokeMetrics(
+            s16: 1,
+            s24: 1.2,
+            s32: 1.6
+        ),
+        type: TypeStyles(
+            caption: TypeStyle(size: 10, weight: .regular),
+            body: TypeStyle(size: 13, weight: .regular),
+            label: TypeStyle(size: 11, weight: .medium),
+            title: TypeStyle(size: 15, weight: .semibold),
+            display: TypeStyle(size: 24, weight: .bold)
+        ),
+        knob: KnobColors(
+            skirt: ThemeColor(hex: 0x1D1F22FF),
+            cap: ThemeColor(hex: 0x4B4F57FF),
+            track: ThemeColor(hex: 0x3A3D44FF),
+            indicator: ThemeColor(hex: 0xE8EAEEFF)
+        ),
+        fader: FaderColors(
+            well: ThemeColor(hex: 0x131416FF),
+            scale: ThemeColor(hex: 0xAEB3BCFF),
+            capLine: ThemeColor(hex: 0x131416FF)
+        ),
+        relief: ReliefColors(
+            highlight: ThemeColor(hex: 0x00000000),
+            shadow: ThemeColor(hex: 0x00000000),
+            capTop: ThemeColor(hex: 0x00000000),
+            capBottom: ThemeColor(hex: 0x00000000),
+            panelTop: ThemeColor(hex: 0x00000000),
+            panelBottom: ThemeColor(hex: 0x00000000)
+        ),
+        swatch: SwatchColors(
+            red: ThemeColor(hex: 0xE6625EFF),
+            orange: ThemeColor(hex: 0xE8924CFF),
+            yellow: ThemeColor(hex: 0xE3C455FF),
+            green: ThemeColor(hex: 0x62C27CFF),
+            teal: ThemeColor(hex: 0x4CC3BDFF),
+            blue: ThemeColor(hex: 0x5F9DF0FF),
+            purple: ThemeColor(hex: 0xA986ECFF),
+            pink: ThemeColor(hex: 0xE57CBAFF)
+        ),
+        keys: KeysColors(
+            white: ThemeColor(hex: 0xF4F4F4FF),
+            black: ThemeColor(hex: 0x141416FF)
+        ),
+        readout: ReadoutColors(
+            background: ThemeColor(hex: 0x1B1C1FFF),
+            text: ThemeColor(hex: 0xE8EAEEFF)
+        ),
+        band: BandColors(
+            light: ThemeColor(hex: 0x00000000),
+            dark: ThemeColor(hex: 0x00000000)
+        )
+    )
+
+    public static let flat = Theme(
+        id: "flat",
+        name: "Flat",
+        appearance: .light,
+        knobFinish: .flat,
+        style: ThemeStyle(labels: .lowercase, legendFamily: .system, numberFamily: .system, corners: .square, panelBands: .plain, knobSkirt: .plain, capStyle: .flush, tile: .tile),
+        isPlaceholder: false,
+        surface: SurfaceColors(
+            window: ThemeColor(hex: 0xFFFFFFFF),
+            panel: ThemeColor(hex: 0xF0F0F0FF),
+            raised: ThemeColor(hex: 0xE2E2E2FF),
+            inset: ThemeColor(hex: 0xFFFFFFFF),
+            separator: ThemeColor(hex: 0xD4D4D4FF),
+            selection: ThemeColor(hex: 0x2F5FC4FF),
+            focusRing: ThemeColor(hex: 0x2F5FC4FF)
+        ),
+        text: TextColors(
+            primary: ThemeColor(hex: 0x000000FF),
+            secondary: ThemeColor(hex: 0x3D3D3DFF),
+            disabled: ThemeColor(hex: 0xA0A0A0FF),
+            inverse: ThemeColor(hex: 0xFFFFFFFF)
+        ),
+        accent: AccentColors(
+            accent: ThemeColor(hex: 0x2F5FC4FF),
+            onAccent: ThemeColor(hex: 0xFFFFFFFF)
+        ),
+        state: StateColors(
+            record: ThemeColor(hex: 0xE0201BFF),
+            play: ThemeColor(hex: 0x2A8A2EFF),
+            solo: ThemeColor(hex: 0xF2A900FF),
+            mute: ThemeColor(hex: 0x1C9AD6FF),
+            warning: ThemeColor(hex: 0xB05800FF),
+            error: ThemeColor(hex: 0xC8101EFF),
+            offline: ThemeColor(hex: 0x737373FF)
+        ),
+        meter: MeterColors(
+            background: ThemeColor(hex: 0x1A1A1AFF),
+            low: ThemeColor(hex: 0x3CB043FF),
+            mid: ThemeColor(hex: 0xF2C200FF),
+            high: ThemeColor(hex: 0xF07A00FF),
+            clip: ThemeColor(hex: 0xE0201BFF)
+        ),
+        graph: GraphColors(
+            line: ThemeColor(hex: 0x1A1A1AFF),
+            fill: ThemeColor(hex: 0x2F5FC429),
+            grid: ThemeColor(hex: 0x00000021),
+            handle: ThemeColor(hex: 0x000000FF),
+            handleSelected: ThemeColor(hex: 0x000000FF)
+        ),
+        control: ControlColors(
+            gain: ThemeColor(hex: 0x555555FF),
+            eqLow: ThemeColor(hex: 0xE0201BFF),
+            eqLowMid: ThemeColor(hex: 0xE07000FF),
+            eqHighMid: ThemeColor(hex: 0x2A8A2EFF),
+            eqHigh: ThemeColor(hex: 0x1C7AD6FF),
+            send: ThemeColor(hex: 0x7B3FC9FF),
+            pan: ThemeColor(hex: 0x00A0A0FF),
+            dynamics: ThemeColor(hex: 0xC2006EFF),
+            filter: ThemeColor(hex: 0xA05A00FF)
+        ),
+        strip: StripColors(
+            channel: ThemeColor(hex: 0x0E6FC7FF),
+            instrument: ThemeColor(hex: 0x2A8436FF),
+            auxReturn: ThemeColor(hex: 0x7B3FC9FF),
+            bus: ThemeColor(hex: 0xC24E00FF),
+            master: ThemeColor(hex: 0x3D3D3DFF)
+        ),
+        brand: BrandColors(
+            gold: Brand.gold,
+            cyan: Brand.cyan,
+            cyanInk: Brand.cyanInk,
+            ink: Brand.ink,
+            paper: Brand.paper,
+            rule: Brand.rule
+        ),
+        spacing: SpacingMetrics(
+            xxs: 2,
+            xs: 4,
+            s: 8,
+            m: 12,
+            l: 16,
+            xl: 24
+        ),
+        radius: RadiusMetrics(
+            none: 0,
+            s: 0,
+            m: 0,
+            l: 0
+        ),
+        iconStroke: IconStrokeMetrics(
+            s16: 1.6,
+            s24: 2,
+            s32: 2.4
+        ),
+        type: TypeStyles(
+            caption: TypeStyle(size: 10, weight: .regular),
+            body: TypeStyle(size: 13, weight: .regular),
+            label: TypeStyle(size: 11, weight: .semibold),
+            title: TypeStyle(size: 20, weight: .light),
+            display: TypeStyle(size: 42, weight: .light)
+        ),
+        knob: KnobColors(
+            skirt: ThemeColor(hex: 0xE2E2E2FF),
+            cap: ThemeColor(hex: 0x1A1A1AFF),
+            track: ThemeColor(hex: 0xC8C8C8FF),
+            indicator: ThemeColor(hex: 0xFFFFFFFF)
+        ),
+        fader: FaderColors(
+            well: ThemeColor(hex: 0x262626FF),
+            scale: ThemeColor(hex: 0x3D3D3DFF),
+            capLine: ThemeColor(hex: 0xFFFFFFFF)
+        ),
+        relief: ReliefColors(
+            highlight: ThemeColor(hex: 0x00000000),
+            shadow: ThemeColor(hex: 0x00000000),
+            capTop: ThemeColor(hex: 0x00000000),
+            capBottom: ThemeColor(hex: 0x00000000),
+            panelTop: ThemeColor(hex: 0x00000000),
+            panelBottom: ThemeColor(hex: 0x00000000)
+        ),
+        swatch: SwatchColors(
+            red: ThemeColor(hex: 0xCC1F1AFF),
+            orange: ThemeColor(hex: 0xB34D00FF),
+            yellow: ThemeColor(hex: 0x866A00FF),
+            green: ThemeColor(hex: 0x2A7D2AFF),
+            teal: ThemeColor(hex: 0x007A7EFF),
+            blue: ThemeColor(hex: 0x1060C0FF),
+            purple: ThemeColor(hex: 0x7036C0FF),
+            pink: ThemeColor(hex: 0xC0106AFF)
+        ),
+        keys: KeysColors(
+            white: ThemeColor(hex: 0xFFFFFFFF),
+            black: ThemeColor(hex: 0x1A1A1AFF)
+        ),
+        readout: ReadoutColors(
+            background: ThemeColor(hex: 0xE2E2E2FF),
+            text: ThemeColor(hex: 0x000000FF)
+        ),
+        band: BandColors(
+            light: ThemeColor(hex: 0x00000000),
+            dark: ThemeColor(hex: 0x00000000)
+        )
+    )
+
+    public static let console = Theme(
+        id: "console",
+        name: "Console",
+        appearance: .dark,
+        knobFinish: .shaded,
+        style: ThemeStyle(labels: .caps, legendFamily: .system, numberFamily: .system, corners: .rounded, panelBands: .banded, knobSkirt: .knurled, capStyle: .ridged, tile: .bar),
+        isPlaceholder: false,
+        surface: SurfaceColors(
+            window: ThemeColor(hex: 0x141619FF),
+            panel: ThemeColor(hex: 0x2B2D31FF),
+            raised: ThemeColor(hex: 0x45484EFF),
+            inset: ThemeColor(hex: 0x0C0D0FFF),
+            separator: ThemeColor(hex: 0x000000B3),
+            selection: ThemeColor(hex: 0xD8B45CFF),
+            focusRing: ThemeColor(hex: 0xE6BE5AFF)
+        ),
+        text: TextColors(
+            primary: ThemeColor(hex: 0xF2EEE2FF),
+            secondary: ThemeColor(hex: 0xC4BFB1FF),
+            disabled: ThemeColor(hex: 0x73767CFF),
+            inverse: ThemeColor(hex: 0x141619FF)
+        ),
+        accent: AccentColors(
+            accent: ThemeColor(hex: 0xE6BE5AFF),
+            onAccent: ThemeColor(hex: 0x141619FF)
+        ),
+        state: StateColors(
+            record: ThemeColor(hex: 0xFF4A3DFF),
+            play: ThemeColor(hex: 0x4FD474FF),
+            solo: ThemeColor(hex: 0xF2D13AFF),
+            mute: ThemeColor(hex: 0xE0443AFF),
+            warning: ThemeColor(hex: 0xFFB442FF),
+            error: ThemeColor(hex: 0xFF5144FF),
+            offline: ThemeColor(hex: 0x80868EFF)
+        ),
+        meter: MeterColors(
+            background: ThemeColor(hex: 0x07090BFF),
+            low: ThemeColor(hex: 0x3DE46EFF),
+            mid: ThemeColor(hex: 0xF4D83AFF),
+            high: ThemeColor(hex: 0xFF9C30FF),
+            clip: ThemeColor(hex: 0xFF3D30FF)
+        ),
+        graph: GraphColors(
+            line: ThemeColor(hex: 0xA3C7EAFF),
+            fill: ThemeColor(hex: 0x5C8EC259),
+            grid: ThemeColor(hex: 0xFFFFFF14),
+            handle: ThemeColor(hex: 0xF2EEE2FF),
+            handleSelected: ThemeColor(hex: 0xF2D13AFF)
+        ),
+        control: ControlColors(
+            gain: ThemeColor(hex: 0xC8342CFF),
+            eqLow: ThemeColor(hex: 0x26282CFF),
+            eqLowMid: ThemeColor(hex: 0xBDC1C6FF),
+            eqHighMid: ThemeColor(hex: 0xA9ADB3FF),
+            eqHigh: ThemeColor(hex: 0x2E3035FF),
+            send: ThemeColor(hex: 0x2F9E4EFF),
+            pan: ThemeColor(hex: 0xE8C22EFF),
+            dynamics: ThemeColor(hex: 0xA8329EFF),
+            filter: ThemeColor(hex: 0x6E7178FF)
+        ),
+        strip: StripColors(
+            channel: ThemeColor(hex: 0xB9BDC2FF),
+            instrument: ThemeColor(hex: 0x959AA1FF),
+            auxReturn: ThemeColor(hex: 0x3F78D0FF),
+            bus: ThemeColor(hex: 0xC8342CFF),
+            master: ThemeColor(hex: 0xE8C22EFF)
+        ),
+        brand: BrandColors(
+            gold: Brand.gold,
+            cyan: Brand.cyan,
+            cyanInk: Brand.cyanInk,
+            ink: Brand.ink,
+            paper: Brand.paper,
+            rule: Brand.rule
+        ),
+        spacing: SpacingMetrics(
+            xxs: 2,
+            xs: 4,
+            s: 8,
+            m: 12,
+            l: 16,
+            xl: 24
+        ),
+        radius: RadiusMetrics(
+            none: 0,
+            s: 3,
+            m: 6,
+            l: 10
+        ),
+        iconStroke: IconStrokeMetrics(
+            s16: 1,
+            s24: 1.2,
+            s32: 1.6
+        ),
+        type: TypeStyles(
+            caption: TypeStyle(size: 10, weight: .regular),
+            body: TypeStyle(size: 13, weight: .regular),
+            label: TypeStyle(size: 11, weight: .medium),
+            title: TypeStyle(size: 15, weight: .semibold),
+            display: TypeStyle(size: 24, weight: .bold)
+        ),
+        knob: KnobColors(
+            skirt: ThemeColor(hex: 0x1C1D20FF),
+            cap: ThemeColor(hex: 0x5A5E66FF),
+            track: ThemeColor(hex: 0x0C0D0FFF),
+            indicator: ThemeColor(hex: 0xF7F7F2FF)
+        ),
+        fader: FaderColors(
+            well: ThemeColor(hex: 0x020203FF),
+            scale: ThemeColor(hex: 0xE2DDCFFF),
+            capLine: ThemeColor(hex: 0xF7F7F2FF)
+        ),
+        relief: ReliefColors(
+            highlight: ThemeColor(hex: 0xFFFFFF59),
+            shadow: ThemeColor(hex: 0x000000B3),
+            capTop: ThemeColor(hex: 0xFFFFFF73),
+            capBottom: ThemeColor(hex: 0x00000066),
+            panelTop: ThemeColor(hex: 0x33363BFF),
+            panelBottom: ThemeColor(hex: 0x25272BFF)
+        ),
+        swatch: SwatchColors(
+            red: ThemeColor(hex: 0xFF5D52FF),
+            orange: ThemeColor(hex: 0xFF9A44FF),
+            yellow: ThemeColor(hex: 0xF5D64AFF),
+            green: ThemeColor(hex: 0x5ADC80FF),
+            teal: ThemeColor(hex: 0x4FD7CFFF),
+            blue: ThemeColor(hex: 0x66A9FFFF),
+            purple: ThemeColor(hex: 0xB892FFFF),
+            pink: ThemeColor(hex: 0xFF80C2FF)
+        ),
+        keys: KeysColors(
+            white: ThemeColor(hex: 0xF2F0EAFF),
+            black: ThemeColor(hex: 0x101113FF)
+        ),
+        readout: ReadoutColors(
+            background: ThemeColor(hex: 0x07090BFF),
+            text: ThemeColor(hex: 0xFFC24AFF)
+        ),
+        band: BandColors(
+            light: ThemeColor(hex: 0x3C3F45FF),
+            dark: ThemeColor(hex: 0x1D2738FF)
         )
     )
 
     public static let symbiotic = Theme(
         id: "symbiotic",
+        name: "Symbiotic",
         appearance: .light,
+        knobFinish: .flat,
+        style: ThemeStyle(labels: .condensedCaps, legendFamily: .system, numberFamily: .system, corners: .square, panelBands: .plain, knobSkirt: .plain, capStyle: .outlined, tile: .bar),
         isPlaceholder: false,
         surface: SurfaceColors(
             window: ThemeColor(hex: 0x00ACECFF),
             panel: ThemeColor(hex: 0xFFFFFFFF),
-            raised: ThemeColor(hex: 0xEFC031FF),
+            raised: ThemeColor(hex: 0xEFEFEFFF),
             inset: ThemeColor(hex: 0xEAF6FCFF),
             separator: ThemeColor(hex: 0x000000FF),
             selection: ThemeColor(hex: 0xEFC031FF),
@@ -995,7 +1489,7 @@ extension Theme {
             channel: ThemeColor(hex: 0x757575FF),
             instrument: ThemeColor(hex: 0x2E7D32FF),
             auxReturn: ThemeColor(hex: 0x6A3FA0FF),
-            bus: ThemeColor(hex: 0xEFC031FF),
+            bus: ThemeColor(hex: 0xB08300FF),
             master: ThemeColor(hex: 0x0077A8FF)
         ),
         brand: BrandColors(
@@ -1028,14 +1522,199 @@ extension Theme {
         type: TypeStyles(
             caption: TypeStyle(size: 10, weight: .regular),
             body: TypeStyle(size: 13, weight: .regular),
+            label: TypeStyle(size: 11, weight: .bold),
+            title: TypeStyle(size: 15, weight: .semibold),
+            display: TypeStyle(size: 24, weight: .bold)
+        ),
+        knob: KnobColors(
+            skirt: ThemeColor(hex: 0x222222FF),
+            cap: ThemeColor(hex: 0xFFFFFFFF),
+            track: ThemeColor(hex: 0x4A4A4AFF),
+            indicator: ThemeColor(hex: 0x222222FF)
+        ),
+        fader: FaderColors(
+            well: ThemeColor(hex: 0x222222FF),
+            scale: ThemeColor(hex: 0x222222FF),
+            capLine: ThemeColor(hex: 0x222222FF)
+        ),
+        relief: ReliefColors(
+            highlight: ThemeColor(hex: 0x00000000),
+            shadow: ThemeColor(hex: 0x00000000),
+            capTop: ThemeColor(hex: 0x00000000),
+            capBottom: ThemeColor(hex: 0x00000000),
+            panelTop: ThemeColor(hex: 0x00000000),
+            panelBottom: ThemeColor(hex: 0x00000000)
+        ),
+        swatch: SwatchColors(
+            red: ThemeColor(hex: 0xC62828FF),
+            orange: ThemeColor(hex: 0xBF5F00FF),
+            yellow: ThemeColor(hex: 0x9A7400FF),
+            green: ThemeColor(hex: 0x2E7D32FF),
+            teal: ThemeColor(hex: 0x00838FFF),
+            blue: ThemeColor(hex: 0x0077A8FF),
+            purple: ThemeColor(hex: 0x6A3FA0FF),
+            pink: ThemeColor(hex: 0xC2185BFF)
+        ),
+        keys: KeysColors(
+            white: ThemeColor(hex: 0xFFFFFFFF),
+            black: ThemeColor(hex: 0x222222FF)
+        ),
+        readout: ReadoutColors(
+            background: ThemeColor(hex: 0xEAF6FCFF),
+            text: ThemeColor(hex: 0x222222FF)
+        ),
+        band: BandColors(
+            light: ThemeColor(hex: 0x00000000),
+            dark: ThemeColor(hex: 0x00000000)
+        )
+    )
+
+    public static let eg13 = Theme(
+        id: "eg13",
+        name: "EG13",
+        appearance: .light,
+        knobFinish: .flat,
+        style: ThemeStyle(labels: .condensedCaps, legendFamily: .system, numberFamily: .system, corners: .rounded, panelBands: .plain, knobSkirt: .plain, capStyle: .outlined, tile: .bar),
+        isPlaceholder: false,
+        surface: SurfaceColors(
+            window: ThemeColor(hex: 0x8C8C89FF),
+            panel: ThemeColor(hex: 0xE6E6E6FF),
+            raised: ThemeColor(hex: 0xD5D5D4FF),
+            inset: ThemeColor(hex: 0xFFFFFFFF),
+            separator: ThemeColor(hex: 0x00000033),
+            selection: ThemeColor(hex: 0x006E78FF),
+            focusRing: ThemeColor(hex: 0x006E78FF)
+        ),
+        text: TextColors(
+            primary: ThemeColor(hex: 0x141212FF),
+            secondary: ThemeColor(hex: 0x252121FF),
+            disabled: ThemeColor(hex: 0x7E7E7CFF),
+            inverse: ThemeColor(hex: 0xFFFFFFFF)
+        ),
+        accent: AccentColors(
+            accent: ThemeColor(hex: 0x006E78FF),
+            onAccent: ThemeColor(hex: 0xFFFFFFFF)
+        ),
+        state: StateColors(
+            record: ThemeColor(hex: 0xC42C4EFF),
+            play: ThemeColor(hex: 0x3A8A2AFF),
+            solo: ThemeColor(hex: 0xAFD22CFF),
+            mute: ThemeColor(hex: 0x00A1A7FF),
+            warning: ThemeColor(hex: 0x5E3200FF),
+            error: ThemeColor(hex: 0xC42C4EFF),
+            offline: ThemeColor(hex: 0x6E6E6EFF)
+        ),
+        meter: MeterColors(
+            background: ThemeColor(hex: 0x1E1E1EFF),
+            low: ThemeColor(hex: 0x9CC428FF),
+            mid: ThemeColor(hex: 0xE2D23AFF),
+            high: ThemeColor(hex: 0xF08A2EFF),
+            clip: ThemeColor(hex: 0xDA4061FF)
+        ),
+        graph: GraphColors(
+            line: ThemeColor(hex: 0x232020FF),
+            fill: ThemeColor(hex: 0x00A1A740),
+            grid: ThemeColor(hex: 0x00000026),
+            handle: ThemeColor(hex: 0x232020FF),
+            handleSelected: ThemeColor(hex: 0xDA4061FF)
+        ),
+        control: ControlColors(
+            gain: ThemeColor(hex: 0xFFFFFFFF),
+            eqLow: ThemeColor(hex: 0xF4F4F4FF),
+            eqLowMid: ThemeColor(hex: 0xE6E6E6FF),
+            eqHighMid: ThemeColor(hex: 0xD8D8D8FF),
+            eqHigh: ThemeColor(hex: 0xCACACAFF),
+            send: ThemeColor(hex: 0x00A1A7FF),
+            pan: ThemeColor(hex: 0xDA4061FF),
+            dynamics: ThemeColor(hex: 0xBDBDBDFF),
+            filter: ThemeColor(hex: 0xEFEFEFFF)
+        ),
+        strip: StripColors(
+            channel: ThemeColor(hex: 0xFFFFFFFF),
+            instrument: ThemeColor(hex: 0x00A1A7FF),
+            auxReturn: ThemeColor(hex: 0xDA4061FF),
+            bus: ThemeColor(hex: 0x333333FF),
+            master: ThemeColor(hex: 0xAFD22CFF)
+        ),
+        brand: BrandColors(
+            gold: Brand.gold,
+            cyan: Brand.cyan,
+            cyanInk: Brand.cyanInk,
+            ink: Brand.ink,
+            paper: Brand.paper,
+            rule: Brand.rule
+        ),
+        spacing: SpacingMetrics(
+            xxs: 2,
+            xs: 4,
+            s: 8,
+            m: 12,
+            l: 16,
+            xl: 24
+        ),
+        radius: RadiusMetrics(
+            none: 0,
+            s: 3,
+            m: 6,
+            l: 10
+        ),
+        iconStroke: IconStrokeMetrics(
+            s16: 1,
+            s24: 1.2,
+            s32: 1.6
+        ),
+        type: TypeStyles(
+            caption: TypeStyle(size: 10, weight: .regular),
+            body: TypeStyle(size: 13, weight: .regular),
             label: TypeStyle(size: 11, weight: .medium),
             title: TypeStyle(size: 15, weight: .semibold),
             display: TypeStyle(size: 24, weight: .bold)
+        ),
+        knob: KnobColors(
+            skirt: ThemeColor(hex: 0x000000FF),
+            cap: ThemeColor(hex: 0xFFFFFFFF),
+            track: ThemeColor(hex: 0x2E2E2EFF),
+            indicator: ThemeColor(hex: 0x000000FF)
+        ),
+        fader: FaderColors(
+            well: ThemeColor(hex: 0x1E1E1EFF),
+            scale: ThemeColor(hex: 0x232020FF),
+            capLine: ThemeColor(hex: 0x000000FF)
+        ),
+        relief: ReliefColors(
+            highlight: ThemeColor(hex: 0x00000000),
+            shadow: ThemeColor(hex: 0x00000000),
+            capTop: ThemeColor(hex: 0x00000000),
+            capBottom: ThemeColor(hex: 0x00000000),
+            panelTop: ThemeColor(hex: 0x00000000),
+            panelBottom: ThemeColor(hex: 0x00000000)
+        ),
+        swatch: SwatchColors(
+            red: ThemeColor(hex: 0xC42C4EFF),
+            orange: ThemeColor(hex: 0xB04E00FF),
+            yellow: ThemeColor(hex: 0x7E6E00FF),
+            green: ThemeColor(hex: 0x4A7A10FF),
+            teal: ThemeColor(hex: 0x007F8AFF),
+            blue: ThemeColor(hex: 0x2F62B8FF),
+            purple: ThemeColor(hex: 0x6E3FA8FF),
+            pink: ThemeColor(hex: 0xA8287AFF)
+        ),
+        keys: KeysColors(
+            white: ThemeColor(hex: 0xFFFFFFFF),
+            black: ThemeColor(hex: 0x1A1A1AFF)
+        ),
+        readout: ReadoutColors(
+            background: ThemeColor(hex: 0x383838FF),
+            text: ThemeColor(hex: 0xAFD22CFF)
+        ),
+        band: BandColors(
+            light: ThemeColor(hex: 0x00000000),
+            dark: ThemeColor(hex: 0x00000000)
         )
     )
 
     /// Every theme, in tokens.json order.
-    public static let all: [Theme] = [.classicLight, .studioDark, .flat, .console, .symbiotic]
+    public static let all: [Theme] = [.classicLight, .studioDark, .flat, .console, .symbiotic, .eg13]
 }
 
 /// Theme-independent tokens: the same in every theme (tokens.json group `brand`).
@@ -1052,4 +1731,93 @@ public enum Brand {
     public static let paper: ThemeColor = ThemeColor(hex: 0xFFFFFFFF)
     /// SymbioticAudio rule (symbioticaudio.org): 1 px separators
     public static let rule: ThemeColor = ThemeColor(hex: 0x000000FF)
+}
+
+/// How a theme draws knob caps: flat, or shaded in code from the `relief` tokens.
+public enum KnobFinish: String, Sendable, Hashable, CaseIterable {
+    case flat
+    case shaded
+}
+
+/// A theme's drawing choices (tokens.json `styles`). Each field defaults to its first value.
+public struct ThemeStyle: Sendable, Hashable {
+    /// How control labels and section heads are set: as written, lower case, capitals, or condensed bold capitals
+    public enum Labels: String, Sendable, Hashable, CaseIterable {
+        case plain
+        case lowercase
+        case caps
+        case condensedCaps
+    }
+
+    /// Font family of names, section legends, buttons and menus: the system sans or the system serif
+    public enum LegendFamily: String, Sendable, Hashable, CaseIterable {
+        case system
+        case serif
+    }
+
+    /// Font family of scale marks, readouts and number boxes: the system sans or the system serif
+    public enum NumberFamily: String, Sendable, Hashable, CaseIterable {
+        case system
+        case serif
+    }
+
+    /// Corner shape of controls and panels: rounded by the radius tokens, or square
+    public enum Corners: String, Sendable, Hashable, CaseIterable {
+        case rounded
+        case square
+    }
+
+    /// Strip sections on the plain panel, or on the band colours
+    public enum PanelBands: String, Sendable, Hashable, CaseIterable {
+        case plain
+        case banded
+    }
+
+    /// Knob skirt drawn plain, or knurled from the relief tokens
+    public enum KnobSkirt: String, Sendable, Hashable, CaseIterable {
+        case plain
+        case knurled
+    }
+
+    /// Fader cap drawn with an outline, flush with no outline or shadow, or ridged like hardware
+    public enum CapStyle: String, Sendable, Hashable, CaseIterable {
+        case outlined
+        case flush
+        case ridged
+    }
+
+    /// Strip header as a thin colour bar, or as a full colour tile under the name
+    public enum Tile: String, Sendable, Hashable, CaseIterable {
+        case bar
+        case tile
+    }
+
+    public let labels: Labels
+    public let legendFamily: LegendFamily
+    public let numberFamily: NumberFamily
+    public let corners: Corners
+    public let panelBands: PanelBands
+    public let knobSkirt: KnobSkirt
+    public let capStyle: CapStyle
+    public let tile: Tile
+
+    public init(
+        labels: Labels = .plain,
+        legendFamily: LegendFamily = .system,
+        numberFamily: NumberFamily = .system,
+        corners: Corners = .rounded,
+        panelBands: PanelBands = .plain,
+        knobSkirt: KnobSkirt = .plain,
+        capStyle: CapStyle = .outlined,
+        tile: Tile = .bar
+    ) {
+        self.labels = labels
+        self.legendFamily = legendFamily
+        self.numberFamily = numberFamily
+        self.corners = corners
+        self.panelBands = panelBands
+        self.knobSkirt = knobSkirt
+        self.capStyle = capStyle
+        self.tile = tile
+    }
 }

@@ -81,6 +81,7 @@ class Tokens(Scratch):
         def add_theme(d):
             extra = json.loads(json.dumps(d["themes"][0]))
             extra["id"] = "extra-test"
+            extra["name"] = "Extra Test"  # names are unique, like ids (0.2.0)
             d["themes"].append(extra)
             ids.extend(t["id"] for t in d["themes"])
         ids = []
