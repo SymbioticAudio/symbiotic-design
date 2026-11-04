@@ -57,6 +57,6 @@ private struct OneRoleProvider: IconProvider {
         #expect(image.isTemplate)
         #expect(image.size == NSSize(width: 16, height: 16))
         let cg = try #require(image.cgImage(forProposedRect: nil, context: nil, hints: nil))
-        #expect(IconBitmap.alpha(of: cg).contains { $0 > 0 })
+        #expect(IconBitmap.alpha(of: cg).contains { $0 > 128 })
     }
 }

@@ -900,18 +900,14 @@ enum StandardIconDrawings {
     ])
     /// empty
     static let empty: IconDrawing = IconDrawing(shapes: [
-        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 5.6), .line(7.6, 5.6)]),
-        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 18.4), .line(7.6, 18.4)]),
-        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(9.4, 5.6), .line(12.4, 5.6)]),
-        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(9.4, 18.4), .line(12.4, 18.4)]),
-        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(14.2, 5.6), .line(17.2, 5.6)]),
-        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(14.2, 18.4), .line(17.2, 18.4)]),
-        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 5.6), .line(4.6, 8.6)]),
-        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(19.4, 5.6), .line(19.4, 8.6)]),
-        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 10.4), .line(4.6, 13.4)]),
-        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(19.4, 10.4), .line(19.4, 13.4)]),
-        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 15.2), .line(4.6, 18.4)]),
-        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(19.4, 15.2), .line(19.4, 18.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 8.4), .line(4.6, 5.6), .line(7.4, 5.6)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(16.6, 5.6), .line(19.4, 5.6), .line(19.4, 8.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(19.4, 15.6), .line(19.4, 18.4), .line(16.6, 18.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(7.4, 18.4), .line(4.6, 18.4), .line(4.6, 15.6)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(10.6, 5.6), .line(13.4, 5.6)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(10.6, 18.4), .line(13.4, 18.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 10.6), .line(4.6, 13.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(19.4, 10.6), .line(19.4, 13.4)]),
     ])
     /// keys
     static let keys: IconDrawing = IconDrawing(shapes: [
@@ -945,9 +941,9 @@ enum StandardIconDrawings {
     ])
     /// eq
     static let eq: IconDrawing = IconDrawing(shapes: [
-        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(3.6, 16), .curve(7, 16, 8.4, 8, 12, 8), .curve(15.6, 8, 17, 16, 20.4, 16)]),
-        IconShape(paint: .fillAndStroke, weight: 1, cap: .butt, join: .miter, ops: [.move(8.1, 16), .curve(8.1, 16.8284, 7.4284, 17.5, 6.6, 17.5), .curve(5.7716, 17.5, 5.1, 16.8284, 5.1, 16), .curve(5.1, 15.1716, 5.7716, 14.5, 6.6, 14.5), .curve(7.4284, 14.5, 8.1, 15.1716, 8.1, 16), .close]),
-        IconShape(paint: .fillAndStroke, weight: 1, cap: .butt, join: .miter, ops: [.move(13.5, 8), .curve(13.5, 8.8284, 12.8284, 9.5, 12, 9.5), .curve(11.1716, 9.5, 10.5, 8.8284, 10.5, 8), .curve(10.5, 7.1716, 11.1716, 6.5, 12, 6.5), .curve(12.8284, 6.5, 13.5, 7.1716, 13.5, 8), .close]),
-        IconShape(paint: .fillAndStroke, weight: 1, cap: .butt, join: .miter, ops: [.move(18.9, 16), .curve(18.9, 16.8284, 18.2284, 17.5, 17.4, 17.5), .curve(16.5716, 17.5, 15.9, 16.8284, 15.9, 16), .curve(15.9, 15.1716, 16.5716, 14.5, 17.4, 14.5), .curve(18.2284, 14.5, 18.9, 15.1716, 18.9, 16), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(3.6, 16.75), .curve(7, 16.75, 8.4, 8.75, 12, 8.75), .curve(15.6, 8.75, 17, 16.75, 20.4, 16.75)]),
+        IconShape(paint: .fillAndStroke, weight: 1, cap: .butt, join: .miter, ops: [.move(8.1, 14.52), .curve(8.1, 15.3484, 7.4284, 16.02, 6.6, 16.02), .curve(5.7716, 16.02, 5.1, 15.3484, 5.1, 14.52), .curve(5.1, 13.6916, 5.7716, 13.02, 6.6, 13.02), .curve(7.4284, 13.02, 8.1, 13.6916, 8.1, 14.52), .close]),
+        IconShape(paint: .fillAndStroke, weight: 1, cap: .butt, join: .miter, ops: [.move(13.5, 8.75), .curve(13.5, 9.5784, 12.8284, 10.25, 12, 10.25), .curve(11.1716, 10.25, 10.5, 9.5784, 10.5, 8.75), .curve(10.5, 7.9216, 11.1716, 7.25, 12, 7.25), .curve(12.8284, 7.25, 13.5, 7.9216, 13.5, 8.75), .close]),
+        IconShape(paint: .fillAndStroke, weight: 1, cap: .butt, join: .miter, ops: [.move(18.9, 14.52), .curve(18.9, 15.3484, 18.2284, 16.02, 17.4, 16.02), .curve(16.5716, 16.02, 15.9, 15.3484, 15.9, 14.52), .curve(15.9, 13.6916, 16.5716, 13.02, 17.4, 13.02), .curve(18.2284, 13.02, 18.9, 13.6916, 18.9, 14.52), .close]),
     ])
 }
