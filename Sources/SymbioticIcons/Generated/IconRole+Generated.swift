@@ -124,6 +124,20 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
     case partMulti = "part.multi"
     case appSettings = "app.settings"
     case appAbout = "app.about"
+    case viewLeftPane = "view.left-pane"
+    case viewBottomPane = "view.bottom-pane"
+    case viewRightPane = "view.right-pane"
+    case viewMixer = "view.mixer"
+    case viewSplit = "view.split"
+    case viewEmpty = "view.empty"
+    case viewExpand = "view.expand"
+    case viewCollapse = "view.collapse"
+    case settingsKeys = "settings.keys"
+    case settingsAudio = "settings.audio"
+    case settingsSurfaces = "settings.surfaces"
+    case settingsAppearance = "settings.appearance"
+    case statusInfo = "status.info"
+    case mixerEq = "mixer.eq"
     case brandLogo = "brand.logo"
 
     /// The default accessibility label.
@@ -249,6 +263,20 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
         case .partMulti: return "Multi"
         case .appSettings: return "Settings"
         case .appAbout: return "About"
+        case .viewLeftPane: return "Left pane"
+        case .viewBottomPane: return "Bottom pane"
+        case .viewRightPane: return "Right pane"
+        case .viewMixer: return "Mixer"
+        case .viewSplit: return "Split view"
+        case .viewEmpty: return "Empty"
+        case .viewExpand: return "Expand"
+        case .viewCollapse: return "Collapse"
+        case .settingsKeys: return "Keys settings"
+        case .settingsAudio: return "Audio settings"
+        case .settingsSurfaces: return "Control surfaces settings"
+        case .settingsAppearance: return "Appearance settings"
+        case .statusInfo: return "Information"
+        case .mixerEq: return "EQ"
         case .brandLogo: return "SymbioticAudio"
         }
     }
@@ -376,6 +404,20 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
         case .partMulti: return .multi
         case .appSettings: return .settings
         case .appAbout: return .info
+        case .viewLeftPane: return .leftPane
+        case .viewBottomPane: return .bottomPane
+        case .viewRightPane: return .rightPane
+        case .viewMixer: return .mixer
+        case .viewSplit: return .splitStacked
+        case .viewEmpty: return .empty
+        case .viewExpand: return .expand
+        case .viewCollapse: return .collapse
+        case .settingsKeys: return .keys
+        case .settingsAudio: return .audio
+        case .settingsSurfaces: return .surfaces
+        case .settingsAppearance: return .appearance
+        case .statusInfo: return .info
+        case .mixerEq: return .eq
         case .brandLogo: return nil
         }
     }

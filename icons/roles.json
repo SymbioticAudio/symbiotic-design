@@ -121,6 +121,20 @@
     {"id": "part.multi", "standard": "multi", "label": "Multi"},
     {"id": "app.settings", "standard": "settings", "label": "Settings"},
     {"id": "app.about", "standard": "info", "label": "About"},
+    {"id": "view.left-pane", "standard": "left-pane", "label": "Left pane"},
+    {"id": "view.bottom-pane", "standard": "bottom-pane", "label": "Bottom pane"},
+    {"id": "view.right-pane", "standard": "right-pane", "label": "Right pane"},
+    {"id": "view.mixer", "standard": "mixer", "label": "Mixer"},
+    {"id": "view.split", "standard": "split-stacked", "label": "Split view"},
+    {"id": "view.empty", "standard": "empty", "label": "Empty"},
+    {"id": "view.expand", "standard": "expand", "label": "Expand"},
+    {"id": "view.collapse", "standard": "collapse", "label": "Collapse"},
+    {"id": "settings.keys", "standard": "keys", "label": "Keys settings"},
+    {"id": "settings.audio", "standard": "audio", "label": "Audio settings"},
+    {"id": "settings.surfaces", "standard": "surfaces", "label": "Control surfaces settings"},
+    {"id": "settings.appearance", "standard": "appearance", "label": "Appearance settings"},
+    {"id": "status.info", "standard": "info", "label": "Information"},
+    {"id": "mixer.eq", "standard": "eq", "label": "EQ"},
     {"id": "brand.logo", "brand": "glyph-39", "label": "SymbioticAudio"}
   ]
 }

@@ -1,4 +1,5 @@
 // MIT licence: see LICENSE.
+import AppKit
 import Testing
 @testable import SymbioticIcons
 
@@ -46,5 +47,16 @@ private struct OneRoleProvider: IconProvider {
         #expect(!icon.drawing.shapes.isEmpty)
         let mask = IconBitmap.alpha(of: icon.drawing, size: 24, strokeWidth: 1.2)
         #expect(mask.contains { $0 > 128 })
+    }
+
+    @Test(arguments: [IconRole.viewLeftPane, .viewBottomPane, .viewRightPane, .viewMixer, .viewSplit, .viewEmpty,
+                      .viewExpand, .viewCollapse, .settingsKeys, .settingsAudio, .settingsSurfaces,
+                      .settingsAppearance, .statusInfo, .mixerEq])
+    func sp7RolesDrawTheirStandardIcons(role: IconRole) throws {
+        let image = NSImage.icon(role, size: 16, theme: .classicLight, resolver: plain)
+        #expect(image.isTemplate)
+        #expect(image.size == NSSize(width: 16, height: 16))
+        let cg = try #require(image.cgImage(forProposedRect: nil, context: nil, hints: nil))
+        #expect(IconBitmap.alpha(of: cg).contains { $0 > 0 })
     }
 }

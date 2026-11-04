@@ -640,5 +640,71 @@
     "name": "Multi",
     "category": "audio",
     "description": "Four boxes in a 2 by 2 grid (multitimbral)"
+  },
+  {
+    "id": "left-pane",
+    "name": "Left pane",
+    "category": "app",
+    "description": "Window outline with the left side filled"
+  },
+  {
+    "id": "bottom-pane",
+    "name": "Bottom pane",
+    "category": "app",
+    "description": "Window outline with the bottom filled"
+  },
+  {
+    "id": "right-pane",
+    "name": "Right pane",
+    "category": "app",
+    "description": "Window outline with the right side filled"
+  },
+  {
+    "id": "mixer",
+    "name": "Mixer",
+    "category": "app",
+    "description": "Three fader slots with caps at different heights"
+  },
+  {
+    "id": "split-stacked",
+    "name": "Split (stacked)",
+    "category": "app",
+    "description": "Two rectangles stacked one above the other (stacked view split)"
+  },
+  {
+    "id": "empty",
+    "name": "Empty",
+    "category": "app",
+    "description": "Dashed rectangle (nothing here yet)"
+  },
+  {
+    "id": "keys",
+    "name": "Keys",
+    "category": "app",
+    "description": "Keyboard: outlined key row with black keys filled"
+  },
+  {
+    "id": "audio",
+    "name": "Audio",
+    "category": "app",
+    "description": "Speaker with two sound arcs"
+  },
+  {
+    "id": "surfaces",
+    "name": "Control surfaces",
+    "category": "app",
+    "description": "Control surface panel with a fader and a knob"
+  },
+  {
+    "id": "appearance",
+    "name": "Appearance",
+    "category": "app",
+    "description": "Circle with its left half filled"
+  },
+  {
+    "id": "eq",
+    "name": "EQ",
+    "category": "audio",
+    "description": "Curve over three band dots"
   }
 ]

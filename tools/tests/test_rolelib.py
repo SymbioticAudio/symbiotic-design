@@ -1,3 +1,5 @@
+import hashlib
+import json
 import pathlib
 import sys
 import unittest
@@ -185,6 +187,42 @@ class RepositoryRoles(unittest.TestCase):
                     "preset.save", "preset.browse", "preset.previous", "preset.next", "preset.init",
                     "app.settings", "app.about"]:
             self.assertIn(rid, self.by_id)
+
+
+SP7_ROLES = {
+    "view.left-pane": "left-pane", "view.bottom-pane": "bottom-pane", "view.right-pane": "right-pane",
+    "view.mixer": "mixer", "view.split": "split-stacked", "view.empty": "empty",
+    "view.expand": "expand", "view.collapse": "collapse",
+    "settings.keys": "keys", "settings.audio": "audio", "settings.surfaces": "surfaces",
+    "settings.appearance": "appearance", "status.info": "info", "mixer.eq": "eq",
+}
+
+
+class Sp7Roles(unittest.TestCase):
+    def setUp(self):
+        self.by_id = {x["id"]: x for x in json.loads((ROOT / "icons" / "roles.json").read_text(encoding="utf-8"))["roles"]}
+        self.standard = {x["id"] for x in json.loads((ROOT / "icons" / "standard.json").read_text(encoding="utf-8"))}
+
+    def test_vizdaw_sp7_roles_exist(self):
+        self.assertEqual(len(SP7_ROLES), 14)
+        for rid, icon in SP7_ROLES.items():
+            role = self.by_id[rid]
+            self.assertEqual(role["standard"], icon, rid)
+            self.assertIn(icon, self.standard, rid)
+            self.assertTrue(role["label"].strip() and "\n" not in role["label"], rid)
+            self.assertNotIn("brand", role, rid)
+        for name, digest in {
+            "split": "ff981d5dccfb96a96736a4ee20b34713339b75d9345d050ca5e962a6f828d070",
+            "info": "6cd55d98958a237fe54889b38a13bebaa0972a7884659061b71bc9b0dedec676",
+        }.items():
+            data = (ROOT / "icons" / "standard" / f"{name}.svg").read_bytes()
+            self.assertEqual(hashlib.sha256(data).hexdigest(), digest, name)
+
+    def test_coverage_briefs_the_new_roles(self):
+        md = (ROOT / "icons" / "coverage.md").read_text(encoding="utf-8")
+        brief = md.split("## Brief for the designer")[1].split("\n## ")[0]
+        for rid in SP7_ROLES:
+            self.assertIn(f"`{rid}`", brief)
 
 
 if __name__ == "__main__":
