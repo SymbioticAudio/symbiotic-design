@@ -3,7 +3,7 @@ import AppKit
 import SwiftUI
 import SymbioticTokens
 
-/// A knob's per-parameter options (HANDOFF (j)): the geometry is the family's, these
+/// A knob's per-parameter options (README "Controls"): the geometry is the family's, these
 /// only switch layers on and off. A theme may turn the value arc off (Console's
 /// function-coloured caps, R-G1b) by passing `arc: .off`.
 public struct KnobStyle: Sendable, Hashable {

@@ -2,7 +2,7 @@
 import CoreGraphics
 import SwiftUI
 
-/// Knob geometry shared by the family (HANDOFF M7 request 1). Values are 0...1.
+/// The family knob geometry (README "Controls"). Values are 0...1.
 public enum KnobGeometry {
     /// The pointer angle for `value`: 0 is 225° (7:30), 1 is −45° (4:30), measured as
     /// degrees from 3 o'clock, counter-clockwise positive. Out-of-range values clamp.

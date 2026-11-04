@@ -1,7 +1,7 @@
 // MIT licence: see LICENSE.
 import CoreGraphics
 
-/// The three knob sizes of the family (HANDOFF, EG13 request 1).
+/// The three knob sizes of the family geometry (README "Controls").
 public enum KnobSize: Sendable, Hashable, CaseIterable {
     case small, medium, large
 }

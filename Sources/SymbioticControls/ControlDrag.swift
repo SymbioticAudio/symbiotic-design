@@ -36,7 +36,7 @@ public enum ControlDrag {
     }
 }
 
-/// What a knob or fader does with its gestures, apart from drawing (HANDOFF (k)).
+/// What a knob or fader does with its gestures, apart from drawing.
 ///
 /// `onBegin` is sent on the first change that moves, `onEnd` only after a begin, and
 /// `onReset` on a double tap only when no drag is under way or has just ended (the tap

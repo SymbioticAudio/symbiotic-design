@@ -66,7 +66,7 @@ public struct FaderPalette: Sendable {
     public var well: Color
     public var scale: Color
     public var capLine: Color
-    /// The focus ring around the cap.
+    /// The focus ring around the cap (`surface.focusRing` in `init(theme:)`; required, like every colour slot).
     public var focus: Color
     /// From `theme.style.capStyle`.
     public var capStyle: ThemeStyle.CapStyle
@@ -77,7 +77,7 @@ public struct FaderPalette: Sendable {
     public var scaleFont: Font
 
     public init(
-        well: Color, scale: Color, capLine: Color, focus: Color = .accentColor, capStyle: ThemeStyle.CapStyle = .outlined,
+        well: Color, scale: Color, capLine: Color, focus: Color, capStyle: ThemeStyle.CapStyle = .outlined,
         capRadius: CGFloat = 3, wellRadius: CGFloat = 2, scaleFont: Font = .system(size: 9)
     ) {
         self.well = well
