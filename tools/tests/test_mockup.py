@@ -26,6 +26,11 @@ RELIEF = ["highlight", "shadow", "capTop", "capBottom", "panelTop", "panelBottom
 SYMBIOTIC_CHANGES = {"surface.raised", "strip.bus", "type.label"}
 # Per-theme style tokens (controller ruling R-G1a); G1 round 3 gives Symbiotic EG13's label treatment.
 LABEL_STYLES = {"plain", "lowercase", "caps", "condensedCaps"}
+# G1 round 4: legend and number font families (system sans or system serif); Console's options.
+FAMILIES = {"system", "serif"}
+CONSOLE_TYPE = [("a", "Sans legends", "system", "system"), ("b", "Serif legends", "serif", "serif"),
+                ("c", "Serif names, sans numbers", "serif", "system")]
+TYPE_PAGE = ROOT / "docs" / "mockups" / "0.2.0" / "console-type.html"
 CLEAR = "#00000000"
 # The clean-room list (plan 7b, Global Constraints).
 BANNED = re.compile(r"\b(logic|apple|midas|soundcraft|steinberg|cubase|microsoft|metro|zune|opcode|svp"
@@ -46,7 +51,13 @@ class Palettes(unittest.TestCase):
     def test_every_theme_has_every_token(self):
         tokens, palettes = load_all()
         self.assertEqual(list(palettes), ["themes", "candidates"])
-        self.assertEqual(list(palettes["candidates"]), ["flat"])
+        self.assertEqual(list(palettes["candidates"]), ["flat", "console"])
+        console_type = palettes["candidates"]["console"]
+        self.assertEqual([(c["id"], c["name"], c["style"]["legendFamily"], c["style"]["numberFamily"])
+                          for c in console_type], CONSOLE_TYPE)
+        console_style = palettes["themes"][ORDER.index("console")]["style"]
+        self.assertEqual({k: console_style[k] for k in console_type[0]["style"]}, console_type[0]["style"],
+                         "Console stays on option A until the owner picks")
         themes = palettes["themes"]
         self.assertEqual([t["id"] for t in themes], ORDER)
         kinds = {f"{g}.{n}": spec["kind"] for g, spec in tokens["tokens"].items() for n in spec["items"]}
@@ -67,7 +78,9 @@ class Palettes(unittest.TestCase):
             with self.subTest(theme=tid):
                 self.assertLessEqual(set(theme), {"id", "name", "appearance", "knobFinish", "placeholder",
                                                   "note", "style", "values"})
-                self.assertEqual(list(theme["style"]), ["labels"])
+                self.assertEqual(list(theme["style"]), ["labels", "legendFamily", "numberFamily"])
+                self.assertIn(theme["style"]["legendFamily"], FAMILIES)
+                self.assertIn(theme["style"]["numberFamily"], FAMILIES)
                 self.assertIn(theme["style"]["labels"], LABEL_STYLES)
                 self.assertEqual(theme["name"], NAMES[tid])
                 self.assertIn(theme["appearance"], {"light", "dark"})
@@ -163,7 +176,7 @@ class Palettes(unittest.TestCase):
         self.assertIsNone(FUNCTIONS.search(rest), FUNCTIONS.search(rest) and FUNCTIONS.search(rest).group())
         self.assertIsNone(BANNED.search(page), BANNED.search(page) and BANNED.search(page).group())
         families = re.findall(r"font-family\s*:\s*([^;}\"]+)", rest)
-        self.assertEqual({f.strip() for f in families}, {mockup.SYSTEM_STACK})
+        self.assertEqual({f.strip() for f in families}, {mockup.SYSTEM_STACK, mockup.SERIF_STACK})
         self.assertNotRegex(rest, r"(?<![-\w])font\s*:")
         used = set(re.findall(r"var\((--[A-Za-z0-9-]+)", rest))
         self.assertTrue(used)
@@ -174,7 +187,11 @@ class Palettes(unittest.TestCase):
         labels = {t["id"]: t["style"]["labels"] for t in palettes["themes"]}
         tagged = re.findall(r"<[^>]*\bdata-theme=\"([a-z0-9-]+)\"[^>]*>", page)
         self.assertEqual(set(tagged), set(ORDER))
+        styles = {t["id"]: t["style"] for t in palettes["themes"]}
         for tag in re.findall(r"<[^>]*\bdata-theme=\"[a-z0-9-]+\"[^>]*>", page):
+            tid = re.search(r'data-theme="([a-z0-9-]+)"', tag).group(1)
+            self.assertIn(f'data-legend="{styles[tid]["legendFamily"]}"', tag)
+            self.assertIn(f'data-numbers="{styles[tid]["numberFamily"]}"', tag)
             tid = re.search(r'data-theme="([a-z0-9-]+)"', tag).group(1)
             finish = re.search(r'data-knob-finish="([a-z]+)"', tag)
             self.assertIsNotNone(finish, tag)
@@ -182,6 +199,21 @@ class Palettes(unittest.TestCase):
             self.assertIn(f'data-labels="{labels[tid]}"', tag)
         for name in mockup.NEW_GROUPS["swatch"]:
             self.assertIn(f"var(--swatch-{name})", rest)
+        # The Console type comparison page: one block (Console), three options side by side.
+        ctype = mockup.render_console_type(palettes)
+        self.assertEqual([tid for tid, _ in BLOCK.findall(ctype)], ["console"])
+        bare = BLOCK.sub("", ctype)
+        self.assertIsNone(HEXLIKE.search(bare))
+        self.assertIsNone(FUNCTIONS.search(bare))
+        self.assertIsNone(BANNED.search(ctype))
+        self.assertLessEqual({f.strip() for f in re.findall(r"font-family\s*:\s*([^;}\"]+)", bare)},
+                             {mockup.SYSTEM_STACK, mockup.SERIF_STACK})
+        body = BLOCK.findall(ctype)[0][1]
+        self.assertEqual(set(re.findall(r"var\((--[A-Za-z0-9-]+)", bare)) - set(re.findall(r"(--[A-Za-z0-9-]+)\s*:", body)),
+                         set())
+        for cid, _, legend, numbers in CONSOLE_TYPE:
+            self.assertRegex(ctype, rf'data-candidate="console-{cid}"[^>]*data-legend="{legend}" data-numbers="{numbers}"')
+        self.assertEqual(TYPE_PAGE.read_text(encoding="utf-8"), ctype, "regenerate console-type.html")
         self.assertEqual(PAGE.read_text(encoding="utf-8"), page,
                          "run python3 tools/mockup.py docs/mockups/0.2.0/palettes.json "
                          "docs/mockups/0.2.0/themes.html and commit the result")

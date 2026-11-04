@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Render the 0.2.0 theme mockups (Gate G1) from docs/mockups/0.2.0/palettes.json.
 
-Usage: python3 tools/mockup.py IN OUT [ACCENTS_OUT]
+Usage: python3 tools/mockup.py IN OUT [ACCENTS_OUT [CONSOLE_TYPE_OUT]]
        python3 tools/mockup.py docs/mockups/0.2.0/palettes.json docs/mockups/0.2.0/themes.html \\
-           docs/mockups/0.2.0/flat-accents.html
+           docs/mockups/0.2.0/flat-accents.html docs/mockups/0.2.0/console-type.html
 
 Each theme becomes one CSS block of custom properties, `[data-theme="<id>"]`,
 named `--<group>-<token>` in kebab case (`--strip-aux-return`). Everything
@@ -34,6 +34,8 @@ NEW_GROUPS = {
     "band": ["light", "dark"],
 }
 SYSTEM_STACK = "system-ui, sans-serif"
+# The system serif (SwiftUI `.design(.serif)`); nothing is shipped.
+SERIF_STACK = "ui-serif, serif"
 WEIGHTS = {"ultraLight": 100, "thin": 200, "light": 300, "regular": 400, "medium": 500,
            "semibold": 600, "bold": 700, "heavy": 800, "black": 900}
 SWATCHES = NEW_GROUPS["swatch"]
@@ -74,9 +76,11 @@ def _theme_block(theme):
     return f'[data-theme="{theme["id"]}"]{{color-scheme:{theme["appearance"]};' + ";".join(_declarations(theme)) + "}"
 
 
-def _attrs(theme):
+def _attrs(theme, style=None):
+    st = {**theme["style"], **(style or {})}
     return (f'data-theme="{theme["id"]}" data-knob-finish="{theme["knobFinish"]}" '
-            f'data-appearance="{theme["appearance"]}" data-labels="{theme["style"]["labels"]}"')
+            f'data-appearance="{theme["appearance"]}" data-labels="{st["labels"]}" '
+            f'data-legend="{st["legendFamily"]}" data-numbers="{st["numberFamily"]}"')
 
 
 def _e(text):
@@ -654,7 +658,8 @@ def accents_section(theme, cands):
         out = []
         for i, c in enumerate(cands):
             tag = " \u00b7 provisional default" if i == 0 else ""
-            out.append(f'<div class="cand" {_attrs(theme)} data-accent="{c["id"]}">'
+            out.append(f'<div class="cand" data-candidate="{theme["id"]}-{c["id"]}" {_attrs(theme)} '
+                       f'data-accent="{c["id"]}">'
                        f'<div class="candlabel"><b>{c["id"].upper()}</b> {_e(c["name"])}{tag}</div>'
                        f'<div class="candwin">{body()}</div></div>')
         return "".join(out)
@@ -716,7 +721,9 @@ def render(palettes: dict) -> str:
     themes = palettes["themes"]
     label = "All " + ["one", "two", "three", "four", "five", "six", "seven", "eight"][len(themes) - 1]
     first = themes[0]
-    cands = palettes.get("candidates", {})
+    # Colour candidates only (Flat's accents); style candidates have their own page.
+    cands = {tid: [c for c in cs if "values" in c] for tid, cs in palettes.get("candidates", {}).items()}
+    cands = {tid: cs for tid, cs in cands.items() if cs}
     blocks = "\n".join([_theme_block(t) for t in themes]
                        + [_cand_block(tid, c) for tid, cs in cands.items() for c in cs])
     tabs = "".join(f'<button class="tab" data-tab="{t["id"]}">{_e(t["name"])}</button>' for t in themes)
@@ -753,6 +760,39 @@ def render_accents(palettes: dict, theme_id: str = "flat") -> str:
         f'<body {_attrs(theme)}><div class="tmeta"><h1>{_e(theme["name"])} accent candidates</h1>'
         f"<p>{_e(names)}. A is the provisional default until the owner picks.</p></div>"
         f'<section class="sect">{accents_section(theme, cands)}</section></body></html>\n')
+
+
+def render_console_type(palettes: dict) -> str:
+    """Console's legend type options (G1 round 4) side by side: transport, strips, controls."""
+    theme = next(t for t in palettes["themes"] if t["id"] == "console")
+    cols = []
+    for c in palettes["candidates"]["console"]:
+        st = c["style"]
+        desc = {("system", "system"): "System sans for everything (today).",
+                ("serif", "serif"): "System serif for legends and numbers.",
+                ("serif", "system"): "Serif for names and section legends; sans for scale marks and readouts."}[
+            (st["legendFamily"], st["numberFamily"])]
+        strips = "".join(strip(x, selected=x["name"] == "Vocal") for x in (STRIPS[1], STRIPS[3], STRIPS[5]))
+        cols.append(
+            f'<div class="cand tcol" data-candidate="console-{c["id"]}" {_attrs(theme, st)}>'
+            f'<div class="candlabel"><b>{c["id"].upper()}</b> {_e(c["name"])}</div>'
+            f'<p class="finnote">{desc} legendFamily {st["legendFamily"]}, numberFamily {st["numberFamily"]}.</p>'
+            f'<div class="transport ctrans">'
+            f'<div class="tgroup"><div class="tbtn">{icon("start")}</div><div class="tbtn">{icon("stop")}</div>'
+            f'<div class="tbtn play on">{icon("play")}</div><div class="tbtn rec">{icon("record")}</div>'
+            f'<div class="tbtn wide on">{icon("click")}<span>Click</span></div></div>'
+            f'<div class="lcdgroup">{_lcd("Bar", "12 . 3 . 1 . 000", "pos")}{_lcd("Tempo", "120.00")}'
+            f'{_lcd("Sig", "4/4")}</div></div>'
+            f'<div class="tstrips">{strips}</div>'
+            f'<div class="tsheet">{controls_sheet()}</div></div>')
+    return (
+        "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">\n"
+        "<title>VizDAW 0.2.0 \u2014 Console legend type options</title>\n"
+        "<!-- Generated by tools/mockup.py from docs/mockups/0.2.0/palettes.json; do not edit. -->\n"
+        f"<style>\n{_theme_block(theme)}\n{CSS}\n{_kind_css()}</style></head>\n"
+        f'<body {_attrs(theme)}><div class="tmeta"><h1>Console legend type</h1>'
+        f"<p>A sans, B serif, C serif names with sans numbers. Console stays on A until the owner picks.</p></div>"
+        f'<section class="sect"><div class="tgrid">{"".join(cols)}</div></section></body></html>\n')
 
 
 def _kind_css():
@@ -1234,6 +1274,26 @@ figcaption{font-size:var(--type-caption-size);color:var(--text-secondary);white-
 .mmaster{display:flex;border-left:1px solid var(--surface-separator)}
 .mmaster .strip{border-right:none}
 
+/* legend families (style.legendFamily, style.numberFamily) */
+[data-legend="serif"] .lab,[data-legend="serif"] .sname,[data-legend="serif"] .skind,[data-legend="serif"] .mtitle,
+[data-legend="serif"] .phdr,[data-legend="serif"] .ctitle,[data-legend="serif"] .lcdl,[data-legend="serif"] figcaption,
+[data-legend="serif"] .pick,[data-legend="serif"] .slot,[data-legend="serif"] .amenu,[data-legend="serif"] .tbtn,
+[data-legend="serif"] .segb,[data-legend="serif"] .tog,[data-legend="serif"] .chip,[data-legend="serif"] .sendname,
+[data-legend="serif"] .eqempty,[data-legend="serif"] .lname,[data-legend="serif"] .rhead,
+[data-legend="serif"] .titlebar,[data-legend="serif"] .candlabel,[data-legend="serif"] .hint{font-family:ui-serif, serif}
+[data-legend="serif"] .sname{font-size:calc(var(--type-body-size) + 1px)}
+[data-numbers="serif"] .mark span,[data-numbers="serif"] .nbox,[data-numbers="serif"] .lcdv,
+[data-numbers="serif"] .bar span,[data-numbers="serif"] .mpos,[data-numbers="serif"] .pruler span{font-family:ui-serif, serif}
+
+/* console type page */
+.tgrid{display:grid;grid-template-columns:repeat(3,456px);gap:var(--spacing-l);padding:0 var(--spacing-l) var(--spacing-l)}
+.tcol{background:var(--surface-window)}
+.ctrans{height:auto;flex-wrap:wrap;padding:var(--spacing-s);gap:var(--spacing-s)}
+.ctrans .lcd{min-width:60px}
+.ctrans .lcd.pos{min-width:140px}
+.tstrips{display:flex;height:760px;border:1px solid var(--surface-separator);width:max-content}
+.tsheet{zoom:.68}
+
 /* accent candidates */
 .cands{padding:0 var(--spacing-l) var(--spacing-l)}
 .candgrid{display:grid;grid-template-columns:repeat(2,max-content);gap:var(--spacing-l);margin-bottom:var(--spacing-xl)}
@@ -1294,7 +1354,7 @@ figcaption{font-size:var(--type-caption-size);color:var(--text-secondary);white-
 
 
 def main(argv):
-    if len(argv) not in (3, 4):
+    if len(argv) not in (3, 4, 5):
         print(__doc__.strip().splitlines()[2], file=sys.stderr)
         return 2
     with open(argv[1], encoding="utf-8") as f:
@@ -1303,10 +1363,14 @@ def main(argv):
     with open(argv[2], "w", encoding="utf-8") as f:
         f.write(page)
     print(f"wrote {argv[2]} ({len(palettes['themes'])} themes)")
-    if len(argv) == 4:
+    if len(argv) >= 4:
         with open(argv[3], "w", encoding="utf-8") as f:
             f.write(render_accents(palettes))
         print(f"wrote {argv[3]} (flat accent candidates)")
+    if len(argv) == 5:
+        with open(argv[4], "w", encoding="utf-8") as f:
+            f.write(render_console_type(palettes))
+        print(f"wrote {argv[4]} (console legend type options)")
     return 0
 
 
