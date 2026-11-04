@@ -1,0 +1,744 @@
+{
+  "themes": [
+    {
+      "id": "classic-light",
+      "name": "Classic Light",
+      "appearance": "light",
+      "knobFinish": "flat",
+      "placeholder": false,
+      "note": "Late-1990s desktop look: light grey chrome, white canvases, crisp dark outlines, primary state colours.",
+      "values": {
+        "surface": {
+          "window": "#CFCFCF",
+          "panel": "#DDDDDD",
+          "raised": "#EEEEEE",
+          "inset": "#FFFFFF",
+          "separator": "#7A7A7A",
+          "selection": "#1F4FBF",
+          "focusRing": "#1F4FBF"
+        },
+        "text": {
+          "primary": "#000000",
+          "secondary": "#3A3A3A",
+          "disabled": "#8A8A8A",
+          "inverse": "#FFFFFF"
+        },
+        "accent": {
+          "accent": "#1F4FBF",
+          "onAccent": "#FFFFFF"
+        },
+        "state": {
+          "record": "#D81010",
+          "play": "#00860A",
+          "solo": "#F2CC00",
+          "mute": "#EE7A00",
+          "warning": "#9A5200",
+          "error": "#B80000",
+          "offline": "#7A7A7A"
+        },
+        "meter": {
+          "background": "#1A1A1A",
+          "low": "#10C030",
+          "mid": "#F0D800",
+          "high": "#FF8A00",
+          "clip": "#FF2A1A"
+        },
+        "graph": {
+          "line": "#1A1A1A",
+          "fill": "#9FBDEB",
+          "grid": "#00000030",
+          "handle": "#000000",
+          "handleSelected": "#1F4FBF"
+        },
+        "control": {
+          "gain": "#5E5E5E",
+          "eqLow": "#C81818",
+          "eqLowMid": "#D07000",
+          "eqHighMid": "#1F8A1F",
+          "eqHigh": "#1F5FD0",
+          "send": "#7A2FBF",
+          "pan": "#0070B8",
+          "dynamics": "#B0006A",
+          "filter": "#8A5A00"
+        },
+        "strip": {
+          "channel": "#8E8E8E",
+          "instrument": "#3FA34A",
+          "auxReturn": "#4A7AD0",
+          "bus": "#C99400",
+          "master": "#D04040"
+        },
+        "brand": {
+          "gold": "#EFC031",
+          "cyan": "#00ACEC",
+          "cyanInk": "#0077A8",
+          "ink": "#222222",
+          "paper": "#FFFFFF",
+          "rule": "#000000"
+        },
+        "spacing": {
+          "xxs": 2,
+          "xs": 4,
+          "s": 8,
+          "m": 12,
+          "l": 16,
+          "xl": 24
+        },
+        "radius": {
+          "none": 0,
+          "s": 3,
+          "m": 6,
+          "l": 10
+        },
+        "iconStroke": {
+          "s16": 1.0,
+          "s24": 1.2,
+          "s32": 1.6
+        },
+        "type": {
+          "caption": {
+            "size": 10,
+            "weight": "regular"
+          },
+          "body": {
+            "size": 13,
+            "weight": "regular"
+          },
+          "label": {
+            "size": 11,
+            "weight": "medium"
+          },
+          "title": {
+            "size": 15,
+            "weight": "semibold"
+          },
+          "display": {
+            "size": 24,
+            "weight": "bold"
+          }
+        },
+        "knob": {
+          "skirt": "#B8B8B8",
+          "cap": "#F4F4F4",
+          "track": "#8E8E8E",
+          "indicator": "#000000"
+        },
+        "fader": {
+          "well": "#2E2E2E",
+          "scale": "#2A2A2A",
+          "capLine": "#000000"
+        },
+        "relief": {
+          "highlight": "#00000000",
+          "shadow": "#00000000",
+          "capTop": "#00000000",
+          "capBottom": "#00000000",
+          "panelTop": "#00000000",
+          "panelBottom": "#00000000"
+        },
+        "swatch": {
+          "red": "#C8201C",
+          "orange": "#C25A00",
+          "yellow": "#8F7400",
+          "green": "#25822E",
+          "teal": "#00807E",
+          "blue": "#1F5FD0",
+          "purple": "#7A35C2",
+          "pink": "#C0287A"
+        }
+      }
+    },
+    {
+      "id": "studio-dark",
+      "name": "Studio Dark",
+      "appearance": "dark",
+      "knobFinish": "flat",
+      "placeholder": false,
+      "note": "Modern dark studio look: charcoal panels, lighter raised controls, a cool blue accent, muted kind colours.",
+      "values": {
+        "surface": {
+          "window": "#222327",
+          "panel": "#2A2C30",
+          "raised": "#393C42",
+          "inset": "#1B1C1F",
+          "separator": "#FFFFFF1F",
+          "selection": "#2F66C2",
+          "focusRing": "#6AA6FF"
+        },
+        "text": {
+          "primary": "#E8EAEE",
+          "secondary": "#AEB3BC",
+          "disabled": "#6A6F78",
+          "inverse": "#FFFFFF"
+        },
+        "accent": {
+          "accent": "#6AA6FF",
+          "onAccent": "#0D1117"
+        },
+        "state": {
+          "record": "#F25A55",
+          "play": "#4CC771",
+          "solo": "#F2C14E",
+          "mute": "#F0903F",
+          "warning": "#F2A43A",
+          "error": "#F25A55",
+          "offline": "#7E848E"
+        },
+        "meter": {
+          "background": "#121315",
+          "low": "#3FC46A",
+          "mid": "#E2C443",
+          "high": "#F08C33",
+          "clip": "#FF4747"
+        },
+        "graph": {
+          "line": "#93BCF2",
+          "fill": "#4E82CC59",
+          "grid": "#FFFFFF14",
+          "handle": "#E8EAEE",
+          "handleSelected": "#F2C14E"
+        },
+        "control": {
+          "gain": "#AEB3BC",
+          "eqLow": "#E26E6A",
+          "eqLowMid": "#E2A453",
+          "eqHighMid": "#6CC68A",
+          "eqHigh": "#6AAAE8",
+          "send": "#A98CEA",
+          "pan": "#5EBCD8",
+          "dynamics": "#E27CB2",
+          "filter": "#D2A462"
+        },
+        "strip": {
+          "channel": "#8B919B",
+          "instrument": "#62A97B",
+          "auxReturn": "#6F91D0",
+          "bus": "#C9A253",
+          "master": "#C96B6D"
+        },
+        "brand": {
+          "gold": "#EFC031",
+          "cyan": "#00ACEC",
+          "cyanInk": "#0077A8",
+          "ink": "#222222",
+          "paper": "#FFFFFF",
+          "rule": "#000000"
+        },
+        "spacing": {
+          "xxs": 2,
+          "xs": 4,
+          "s": 8,
+          "m": 12,
+          "l": 16,
+          "xl": 24
+        },
+        "radius": {
+          "none": 0,
+          "s": 3,
+          "m": 6,
+          "l": 10
+        },
+        "iconStroke": {
+          "s16": 1.0,
+          "s24": 1.2,
+          "s32": 1.6
+        },
+        "type": {
+          "caption": {
+            "size": 10,
+            "weight": "regular"
+          },
+          "body": {
+            "size": 13,
+            "weight": "regular"
+          },
+          "label": {
+            "size": 11,
+            "weight": "medium"
+          },
+          "title": {
+            "size": 15,
+            "weight": "semibold"
+          },
+          "display": {
+            "size": 24,
+            "weight": "bold"
+          }
+        },
+        "knob": {
+          "skirt": "#1D1F22",
+          "cap": "#4B4F57",
+          "track": "#3A3D44",
+          "indicator": "#E8EAEE"
+        },
+        "fader": {
+          "well": "#131416",
+          "scale": "#AEB3BC",
+          "capLine": "#131416"
+        },
+        "relief": {
+          "highlight": "#00000000",
+          "shadow": "#00000000",
+          "capTop": "#00000000",
+          "capBottom": "#00000000",
+          "panelTop": "#00000000",
+          "panelBottom": "#00000000"
+        },
+        "swatch": {
+          "red": "#E6625E",
+          "orange": "#E8924C",
+          "yellow": "#E3C455",
+          "green": "#62C27C",
+          "teal": "#4CC3BD",
+          "blue": "#5F9DF0",
+          "purple": "#A986EC",
+          "pink": "#E57CBA"
+        }
+      }
+    },
+    {
+      "id": "flat",
+      "name": "Flat",
+      "appearance": "light",
+      "knobFinish": "flat",
+      "placeholder": false,
+      "note": "Typography-led and flat: white surfaces, one-point rules, bold flat accent blocks, square corners.",
+      "values": {
+        "surface": {
+          "window": "#FFFFFF",
+          "panel": "#F3F3F3",
+          "raised": "#E4E4E4",
+          "inset": "#FFFFFF",
+          "separator": "#C4C4C4",
+          "selection": "#0A5FC2",
+          "focusRing": "#111111"
+        },
+        "text": {
+          "primary": "#111111",
+          "secondary": "#4A4A4A",
+          "disabled": "#9C9C9C",
+          "inverse": "#FFFFFF"
+        },
+        "accent": {
+          "accent": "#0A5FC2",
+          "onAccent": "#FFFFFF"
+        },
+        "state": {
+          "record": "#DC1A2C",
+          "play": "#14872E",
+          "solo": "#FFB800",
+          "mute": "#F26A0C",
+          "warning": "#B35600",
+          "error": "#C4121F",
+          "offline": "#767676"
+        },
+        "meter": {
+          "background": "#1A1A1A",
+          "low": "#1DB052",
+          "mid": "#F2C400",
+          "high": "#F26A0C",
+          "clip": "#E81A2C"
+        },
+        "graph": {
+          "line": "#111111",
+          "fill": "#0A5FC23D",
+          "grid": "#00000024",
+          "handle": "#111111",
+          "handleSelected": "#0A5FC2"
+        },
+        "control": {
+          "gain": "#5A5A5A",
+          "eqLow": "#D21E2E",
+          "eqLowMid": "#E26800",
+          "eqHighMid": "#14872E",
+          "eqHigh": "#0A5FC2",
+          "send": "#7A2DC8",
+          "pan": "#00899A",
+          "dynamics": "#C8197A",
+          "filter": "#9A6A00"
+        },
+        "strip": {
+          "channel": "#5C5C5C",
+          "instrument": "#14872E",
+          "auxReturn": "#7A2DC8",
+          "bus": "#E26800",
+          "master": "#0A5FC2"
+        },
+        "brand": {
+          "gold": "#EFC031",
+          "cyan": "#00ACEC",
+          "cyanInk": "#0077A8",
+          "ink": "#222222",
+          "paper": "#FFFFFF",
+          "rule": "#000000"
+        },
+        "spacing": {
+          "xxs": 2,
+          "xs": 4,
+          "s": 8,
+          "m": 12,
+          "l": 16,
+          "xl": 24
+        },
+        "radius": {
+          "none": 0,
+          "s": 0,
+          "m": 0,
+          "l": 0
+        },
+        "iconStroke": {
+          "s16": 1.0,
+          "s24": 1.2,
+          "s32": 1.6
+        },
+        "type": {
+          "caption": {
+            "size": 10,
+            "weight": "regular"
+          },
+          "body": {
+            "size": 13,
+            "weight": "regular"
+          },
+          "label": {
+            "size": 11,
+            "weight": "medium"
+          },
+          "title": {
+            "size": 15,
+            "weight": "semibold"
+          },
+          "display": {
+            "size": 24,
+            "weight": "bold"
+          }
+        },
+        "knob": {
+          "skirt": "#E4E4E4",
+          "cap": "#1A1A1A",
+          "track": "#C9C9C9",
+          "indicator": "#FFFFFF"
+        },
+        "fader": {
+          "well": "#1A1A1A",
+          "scale": "#4A4A4A",
+          "capLine": "#FFFFFF"
+        },
+        "relief": {
+          "highlight": "#00000000",
+          "shadow": "#00000000",
+          "capTop": "#00000000",
+          "capBottom": "#00000000",
+          "panelTop": "#00000000",
+          "panelBottom": "#00000000"
+        },
+        "swatch": {
+          "red": "#D21E2E",
+          "orange": "#CC5A00",
+          "yellow": "#9C7C00",
+          "green": "#14872E",
+          "teal": "#00838F",
+          "blue": "#0A5FC2",
+          "purple": "#7A2DC8",
+          "pink": "#C8197A"
+        }
+      }
+    },
+    {
+      "id": "console",
+      "name": "Console",
+      "appearance": "dark",
+      "knobFinish": "shaded",
+      "placeholder": false,
+      "note": "Realistic console drawn in code: blue-grey metal panels, cream legends, shaded caps, LED-style meters.",
+      "values": {
+        "surface": {
+          "window": "#14181D",
+          "panel": "#2C333B",
+          "raised": "#3B444E",
+          "inset": "#0E1115",
+          "separator": "#000000A6",
+          "selection": "#D8B45C",
+          "focusRing": "#E6BE5A"
+        },
+        "text": {
+          "primary": "#EEE7D3",
+          "secondary": "#BDB6A3",
+          "disabled": "#6F747B",
+          "inverse": "#14181D"
+        },
+        "accent": {
+          "accent": "#E6BE5A",
+          "onAccent": "#14181D"
+        },
+        "state": {
+          "record": "#FF5144",
+          "play": "#4FD474",
+          "solo": "#FFD447",
+          "mute": "#FF9233",
+          "warning": "#FFB442",
+          "error": "#FF5144",
+          "offline": "#7F8892"
+        },
+        "meter": {
+          "background": "#07090B",
+          "low": "#3DE46E",
+          "mid": "#F4D83A",
+          "high": "#FF9C30",
+          "clip": "#FF3D30"
+        },
+        "graph": {
+          "line": "#A3C7EA",
+          "fill": "#5C8EC259",
+          "grid": "#FFFFFF14",
+          "handle": "#EEE7D3",
+          "handleSelected": "#FFD447"
+        },
+        "control": {
+          "gain": "#C9CED3",
+          "eqLow": "#EA5E54",
+          "eqLowMid": "#EAA444",
+          "eqHighMid": "#5ECB7A",
+          "eqHigh": "#5CAAEA",
+          "send": "#B28CEA",
+          "pan": "#6ECBDA",
+          "dynamics": "#EA74AA",
+          "filter": "#DAAA62"
+        },
+        "strip": {
+          "channel": "#C6CACF",
+          "instrument": "#5FBF80",
+          "auxReturn": "#6C9CE2",
+          "bus": "#E3B44C",
+          "master": "#E2605A"
+        },
+        "brand": {
+          "gold": "#EFC031",
+          "cyan": "#00ACEC",
+          "cyanInk": "#0077A8",
+          "ink": "#222222",
+          "paper": "#FFFFFF",
+          "rule": "#000000"
+        },
+        "spacing": {
+          "xxs": 2,
+          "xs": 4,
+          "s": 8,
+          "m": 12,
+          "l": 16,
+          "xl": 24
+        },
+        "radius": {
+          "none": 0,
+          "s": 3,
+          "m": 6,
+          "l": 10
+        },
+        "iconStroke": {
+          "s16": 1.0,
+          "s24": 1.2,
+          "s32": 1.6
+        },
+        "type": {
+          "caption": {
+            "size": 10,
+            "weight": "regular"
+          },
+          "body": {
+            "size": 13,
+            "weight": "regular"
+          },
+          "label": {
+            "size": 11,
+            "weight": "medium"
+          },
+          "title": {
+            "size": 15,
+            "weight": "semibold"
+          },
+          "display": {
+            "size": 24,
+            "weight": "bold"
+          }
+        },
+        "knob": {
+          "skirt": "#181C21",
+          "cap": "#5A636E",
+          "track": "#0E1115",
+          "indicator": "#EEE7D3"
+        },
+        "fader": {
+          "well": "#07090B",
+          "scale": "#D2CBB7",
+          "capLine": "#16191C"
+        },
+        "relief": {
+          "highlight": "#FFFFFF57",
+          "shadow": "#000000B3",
+          "capTop": "#FFFFFF66",
+          "capBottom": "#00000059",
+          "panelTop": "#37404A",
+          "panelBottom": "#232930"
+        },
+        "swatch": {
+          "red": "#FF5D52",
+          "orange": "#FF9A44",
+          "yellow": "#F5D64A",
+          "green": "#5ADC80",
+          "teal": "#4FD7CF",
+          "blue": "#66A9FF",
+          "purple": "#B892FF",
+          "pink": "#FF80C2"
+        }
+      }
+    },
+    {
+      "id": "symbiotic",
+      "name": "Symbiotic",
+      "appearance": "light",
+      "knobFinish": "flat",
+      "placeholder": false,
+      "note": "SymbioticAudio's own flat blue-and-gold look, from the symbioticaudio.org site palette; not the default theme.",
+      "values": {
+        "surface": {
+          "window": "#00ACEC",
+          "panel": "#FFFFFF",
+          "raised": "#EFC031",
+          "inset": "#EAF6FC",
+          "separator": "#000000",
+          "selection": "#EFC031",
+          "focusRing": "#0077A8"
+        },
+        "text": {
+          "primary": "#222222",
+          "secondary": "#333333",
+          "disabled": "#8C8C8C",
+          "inverse": "#222222"
+        },
+        "accent": {
+          "accent": "#0077A8",
+          "onAccent": "#FFFFFF"
+        },
+        "state": {
+          "record": "#C62828",
+          "play": "#2E7D32",
+          "solo": "#EFC031",
+          "mute": "#0077A8",
+          "warning": "#7A3300",
+          "error": "#C62828",
+          "offline": "#757575"
+        },
+        "meter": {
+          "background": "#222222",
+          "low": "#43A047",
+          "mid": "#EFC031",
+          "high": "#F57C00",
+          "clip": "#FF3B30"
+        },
+        "graph": {
+          "line": "#0077A8",
+          "fill": "#00ACEC33",
+          "grid": "#0000001A",
+          "handle": "#222222",
+          "handleSelected": "#E0A800"
+        },
+        "control": {
+          "gain": "#757575",
+          "eqLow": "#C62828",
+          "eqLowMid": "#E08A00",
+          "eqHighMid": "#2E7D32",
+          "eqHigh": "#0077A8",
+          "send": "#6A3FA0",
+          "pan": "#00ACEC",
+          "dynamics": "#C2185B",
+          "filter": "#B35900"
+        },
+        "strip": {
+          "channel": "#757575",
+          "instrument": "#2E7D32",
+          "auxReturn": "#6A3FA0",
+          "bus": "#EFC031",
+          "master": "#0077A8"
+        },
+        "brand": {
+          "gold": "#EFC031",
+          "cyan": "#00ACEC",
+          "cyanInk": "#0077A8",
+          "ink": "#222222",
+          "paper": "#FFFFFF",
+          "rule": "#000000"
+        },
+        "spacing": {
+          "xxs": 2,
+          "xs": 4,
+          "s": 8,
+          "m": 12,
+          "l": 16,
+          "xl": 24
+        },
+        "radius": {
+          "none": 0,
+          "s": 0,
+          "m": 0,
+          "l": 0
+        },
+        "iconStroke": {
+          "s16": 1.0,
+          "s24": 1.2,
+          "s32": 1.6
+        },
+        "type": {
+          "caption": {
+            "size": 10,
+            "weight": "regular"
+          },
+          "body": {
+            "size": 13,
+            "weight": "regular"
+          },
+          "label": {
+            "size": 11,
+            "weight": "medium"
+          },
+          "title": {
+            "size": 15,
+            "weight": "semibold"
+          },
+          "display": {
+            "size": 24,
+            "weight": "bold"
+          }
+        },
+        "knob": {
+          "skirt": "#222222",
+          "cap": "#FFFFFF",
+          "track": "#4A4A4A",
+          "indicator": "#222222"
+        },
+        "fader": {
+          "well": "#222222",
+          "scale": "#222222",
+          "capLine": "#222222"
+        },
+        "relief": {
+          "highlight": "#00000000",
+          "shadow": "#00000000",
+          "capTop": "#00000000",
+          "capBottom": "#00000000",
+          "panelTop": "#00000000",
+          "panelBottom": "#00000000"
+        },
+        "swatch": {
+          "red": "#C62828",
+          "orange": "#BF5F00",
+          "yellow": "#9A7400",
+          "green": "#2E7D32",
+          "teal": "#00838F",
+          "blue": "#0077A8",
+          "purple": "#6A3FA0",
+          "pink": "#C2185B"
+        }
+      }
+    }
+  ]
+}

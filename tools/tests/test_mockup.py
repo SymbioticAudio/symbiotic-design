@@ -1,0 +1,138 @@
+"""The 0.2.0 theme mockups: palettes.json and the page tools/mockup.py renders from it."""
+import json
+import pathlib
+import re
+import sys
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import mockup  # noqa: E402
+import tokenlib  # noqa: E402
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+PALETTES = ROOT / "docs" / "mockups" / "0.2.0" / "palettes.json"
+PAGE = ROOT / "docs" / "mockups" / "0.2.0" / "themes.html"
+
+ORDER = ["classic-light", "studio-dark", "flat", "console", "symbiotic"]
+NAMES = {"classic-light": "Classic Light", "studio-dark": "Studio Dark", "flat": "Flat",
+         "console": "Console", "symbiotic": "Symbiotic"}
+METRIC_GROUPS = ["spacing", "radius", "iconStroke", "type"]
+RELIEF = ["highlight", "shadow", "capTop", "capBottom", "panelTop", "panelBottom"]
+CLEAR = "#00000000"
+# The clean-room list (plan 7b, Global Constraints).
+BANNED = re.compile(r"\b(logic|apple|midas|soundcraft|steinberg|cubase|microsoft|metro|zune|opcode|svp"
+                    r"|studio vision)\b", re.IGNORECASE)
+HEXLIKE = re.compile(r"#[0-9A-Fa-f]{3,8}\b")
+FUNCTIONS = re.compile(r"\b(rgba?|hsla?)\(|url\(|<img", re.IGNORECASE)
+BLOCK = re.compile(r'\[data-theme="([a-z0-9-]+)"\]\s*\{([^{}]*)\}')
+
+
+def load_all():
+    tokens = tokenlib.load(ROOT / "tokens" / "tokens.json")
+    with open(PALETTES, encoding="utf-8") as f:
+        palettes = json.load(f)
+    return tokens, palettes
+
+
+class Palettes(unittest.TestCase):
+    def test_every_theme_has_every_token(self):
+        tokens, palettes = load_all()
+        self.assertEqual(list(palettes), ["themes"])
+        themes = palettes["themes"]
+        self.assertEqual([t["id"] for t in themes], ORDER)
+        kinds = {f"{g}.{n}": spec["kind"] for g, spec in tokens["tokens"].items() for n in spec["items"]}
+        for group, names in mockup.NEW_GROUPS.items():
+            self.assertNotIn(group, tokens["tokens"])
+            kinds.update({f"{group}.{n}": "color" for n in names})
+        self.assertEqual(mockup.NEW_GROUPS["swatch"],
+                         ["red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"])
+        self.assertEqual(mockup.NEW_GROUPS["relief"], RELIEF)
+        today = {t["id"]: tokenlib.flat_values(t) for t in tokens["themes"]}
+        brand = {k: v for k, v in today["symbiotic"].items() if k.startswith("brand.")}
+        self.assertTrue(tokens["tokens"]["brand"]["constant"])
+        for theme in themes:
+            tid = theme["id"]
+            with self.subTest(theme=tid):
+                self.assertLessEqual(set(theme), {"id", "name", "appearance", "knobFinish", "placeholder",
+                                                  "note", "values"})
+                self.assertEqual(theme["name"], NAMES[tid])
+                self.assertIn(theme["appearance"], {"light", "dark"})
+                self.assertIs(theme.get("placeholder", False), False)
+                self.assertIn(theme["knobFinish"], {"flat", "shaded"})
+                note = theme.get("note", "")
+                self.assertTrue(tokenlib._one_line(note), "every theme needs a one-line note")
+                self.assertIsNone(BANNED.search(note + " " + theme["name"]), note)
+                values = tokenlib.flat_values(theme)
+                self.assertEqual(set(values), set(kinds))
+                for token, value in values.items():
+                    kind = kinds[token]
+                    if kind == "color":
+                        self.assertIsInstance(value, str, f"{token} must be hex, not a system colour")
+                        self.assertRegex(value, r"\A#[0-9A-F]{6}([0-9A-F]{2})?\Z", token)
+                    self.assertIsNone(tokenlib._check_value(kind, value), token)
+                for group in METRIC_GROUPS:
+                    self.assertEqual(tokens["tokens"][group]["kind"],
+                                     {"spacing": "points", "radius": "points", "iconStroke": "points",
+                                      "type": "font"}[group])
+                self.assertEqual({k: v for k, v in values.items() if k.startswith("brand.")}, brand)
+                swatches = [values[f"swatch.{n}"].upper() for n in mockup.NEW_GROUPS["swatch"]]
+                self.assertEqual(len(set(swatches)), 8, "swatches must be distinct")
+                relief = [values[f"relief.{n}"] for n in RELIEF]
+                if theme["knobFinish"] == "shaded":
+                    self.assertNotEqual(values["relief.capTop"], CLEAR)
+                    self.assertNotEqual(values["relief.capBottom"], CLEAR)
+                elif tid != "console":
+                    self.assertEqual(relief, [CLEAR] * 6, "a flat theme other than Console has clear relief")
+                if tid != "console":
+                    self.assertEqual([values["relief.panelTop"], values["relief.panelBottom"]], [CLEAR] * 2,
+                                     "only Console has panel gradients")
+        console = tokenlib.flat_values(themes[ORDER.index("console")])
+        self.assertTrue(all(console[f"relief.{n}"] != CLEAR for n in RELIEF), "Console's relief is real")
+        symbiotic = tokenlib.flat_values(themes[ORDER.index("symbiotic")])
+        self.assertEqual({k: v for k, v in symbiotic.items() if k in today["symbiotic"]}, today["symbiotic"])
+
+    def test_css_names_are_kebab_case_and_unique(self):
+        self.assertEqual(mockup.css_name("strip", "auxReturn"), "--strip-aux-return")
+        self.assertEqual(mockup.css_name("relief", "capTop"), "--relief-cap-top")
+        self.assertEqual(mockup.css_name("surface", "window"), "--surface-window")
+        _, palettes = load_all()
+        for theme in palettes["themes"]:
+            names = [mockup.css_name(*token.split(".", 1)) for token in tokenlib.flat_values(theme)]
+            for name in names:
+                self.assertRegex(name, r"\A--[a-z][a-z0-9]*(-[a-z0-9]+)*\Z")
+            self.assertEqual(len(names), len(set(names)), theme["id"])
+
+    def test_the_page_uses_only_theme_variables(self):
+        _, palettes = load_all()
+        page = mockup.render(palettes)
+        blocks = BLOCK.findall(page)
+        self.assertEqual(sorted(tid for tid, _ in blocks), sorted(ORDER))
+        rest = BLOCK.sub("", page)
+        self.assertIsNone(HEXLIKE.search(rest), HEXLIKE.search(rest) and HEXLIKE.search(rest).group())
+        self.assertIsNone(FUNCTIONS.search(rest), FUNCTIONS.search(rest) and FUNCTIONS.search(rest).group())
+        self.assertIsNone(BANNED.search(page), BANNED.search(page) and BANNED.search(page).group())
+        families = re.findall(r"font-family\s*:\s*([^;}\"]+)", rest)
+        self.assertEqual({f.strip() for f in families}, {mockup.SYSTEM_STACK})
+        self.assertNotRegex(rest, r"(?<![-\w])font\s*:")
+        used = set(re.findall(r"var\((--[A-Za-z0-9-]+)", rest))
+        self.assertTrue(used)
+        for tid, body in blocks:
+            defined = set(re.findall(r"(--[A-Za-z0-9-]+)\s*:", body))
+            self.assertEqual(used - defined, set(), tid)
+        finishes = {t["id"]: t["knobFinish"] for t in palettes["themes"]}
+        tagged = re.findall(r"<[^>]*\bdata-theme=\"([a-z0-9-]+)\"[^>]*>", page)
+        self.assertEqual(set(tagged), set(ORDER))
+        for tag in re.findall(r"<[^>]*\bdata-theme=\"[a-z0-9-]+\"[^>]*>", page):
+            tid = re.search(r'data-theme="([a-z0-9-]+)"', tag).group(1)
+            finish = re.search(r'data-knob-finish="([a-z]+)"', tag)
+            self.assertIsNotNone(finish, tag)
+            self.assertEqual(finish.group(1), finishes[tid], tag)
+        for name in mockup.NEW_GROUPS["swatch"]:
+            self.assertIn(f"var(--swatch-{name})", rest)
+        self.assertEqual(PAGE.read_text(encoding="utf-8"), page,
+                         "run python3 tools/mockup.py docs/mockups/0.2.0/palettes.json "
+                         "docs/mockups/0.2.0/themes.html and commit the result")
+
+
+if __name__ == "__main__":
+    unittest.main()
