@@ -13,11 +13,13 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 PALETTES = ROOT / "docs" / "mockups" / "0.2.0" / "palettes.json"
 PAGE = ROOT / "docs" / "mockups" / "0.2.0" / "themes.html"
 
-ORDER = ["classic-light", "studio-dark", "flat", "console", "symbiotic"]
+ORDER = ["classic-light", "studio-dark", "flat", "console", "symbiotic", "eg13"]
 NAMES = {"classic-light": "Classic Light", "studio-dark": "Studio Dark", "flat": "Flat",
-         "console": "Console", "symbiotic": "Symbiotic"}
+         "console": "Console", "symbiotic": "Symbiotic", "eg13": "EG13"}
 METRIC_GROUPS = ["spacing", "radius", "iconStroke", "type"]
 RELIEF = ["highlight", "shadow", "capTop", "capBottom", "panelTop", "panelBottom"]
+# G1 round 1 (owner, 2026-11-03): Symbiotic's off-state buttons go neutral and its bus bar darker.
+SYMBIOTIC_CHANGES = {"surface.raised", "strip.bus"}
 CLEAR = "#00000000"
 # The clean-room list (plan 7b, Global Constraints).
 BANNED = re.compile(r"\b(logic|apple|midas|soundcraft|steinberg|cubase|microsoft|metro|zune|opcode|svp"
@@ -47,6 +49,9 @@ class Palettes(unittest.TestCase):
         self.assertEqual(mockup.NEW_GROUPS["swatch"],
                          ["red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"])
         self.assertEqual(mockup.NEW_GROUPS["relief"], RELIEF)
+        self.assertEqual(mockup.NEW_GROUPS["keys"], ["white", "black"])
+        self.assertEqual(mockup.NEW_GROUPS["readout"], ["background", "text"])
+        self.assertEqual(mockup.NEW_GROUPS["band"], ["light", "dark"])
         today = {t["id"]: tokenlib.flat_values(t) for t in tokens["themes"]}
         brand = {k: v for k, v in today["symbiotic"].items() if k.startswith("brand.")}
         self.assertTrue(tokens["tokens"]["brand"]["constant"])
@@ -86,10 +91,13 @@ class Palettes(unittest.TestCase):
                 if tid != "console":
                     self.assertEqual([values["relief.panelTop"], values["relief.panelBottom"]], [CLEAR] * 2,
                                      "only Console has panel gradients")
+                    self.assertEqual([values["band.light"], values["band.dark"]], [CLEAR] * 2,
+                                     "only Console has section bands")
         console = tokenlib.flat_values(themes[ORDER.index("console")])
         self.assertTrue(all(console[f"relief.{n}"] != CLEAR for n in RELIEF), "Console's relief is real")
         symbiotic = tokenlib.flat_values(themes[ORDER.index("symbiotic")])
-        self.assertEqual({k: v for k, v in symbiotic.items() if k in today["symbiotic"]}, today["symbiotic"])
+        kept = {k: v for k, v in today["symbiotic"].items() if k not in SYMBIOTIC_CHANGES}
+        self.assertEqual({k: v for k, v in symbiotic.items() if k in kept}, kept)
 
     def test_css_names_are_kebab_case_and_unique(self):
         self.assertEqual(mockup.css_name("strip", "auxReturn"), "--strip-aux-return")

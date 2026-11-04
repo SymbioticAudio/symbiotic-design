@@ -145,6 +145,18 @@
           "blue": "#1F5FD0",
           "purple": "#7A35C2",
           "pink": "#C0287A"
+        },
+        "keys": {
+          "white": "#FFFFFF",
+          "black": "#1A1A1A"
+        },
+        "readout": {
+          "background": "#FFFFFF",
+          "text": "#000000"
+        },
+        "band": {
+          "light": "#00000000",
+          "dark": "#00000000"
         }
       }
     },
@@ -293,6 +305,18 @@
           "blue": "#5F9DF0",
           "purple": "#A986EC",
           "pink": "#E57CBA"
+        },
+        "keys": {
+          "white": "#F4F4F4",
+          "black": "#141416"
+        },
+        "readout": {
+          "background": "#1B1C1F",
+          "text": "#E8EAEE"
+        },
+        "band": {
+          "light": "#00000000",
+          "dark": "#00000000"
         }
       }
     },
@@ -302,67 +326,67 @@
       "appearance": "light",
       "knobFinish": "flat",
       "placeholder": false,
-      "note": "Typography-led and flat: white surfaces, one-point rules, bold flat accent blocks, square corners.",
+      "note": "Tile-style and typographic: white canvas, square flat colour tiles, one strong magenta accent, big light headings.",
       "values": {
         "surface": {
           "window": "#FFFFFF",
-          "panel": "#F3F3F3",
-          "raised": "#E4E4E4",
+          "panel": "#F0F0F0",
+          "raised": "#E2E2E2",
           "inset": "#FFFFFF",
-          "separator": "#C4C4C4",
-          "selection": "#0A5FC2",
-          "focusRing": "#111111"
+          "separator": "#D4D4D4",
+          "selection": "#C2006E",
+          "focusRing": "#C2006E"
         },
         "text": {
-          "primary": "#111111",
-          "secondary": "#4A4A4A",
-          "disabled": "#9C9C9C",
+          "primary": "#000000",
+          "secondary": "#3D3D3D",
+          "disabled": "#A0A0A0",
           "inverse": "#FFFFFF"
         },
         "accent": {
-          "accent": "#0A5FC2",
+          "accent": "#C2006E",
           "onAccent": "#FFFFFF"
         },
         "state": {
-          "record": "#DC1A2C",
-          "play": "#14872E",
-          "solo": "#FFB800",
-          "mute": "#F26A0C",
-          "warning": "#B35600",
-          "error": "#C4121F",
-          "offline": "#767676"
+          "record": "#E0201B",
+          "play": "#2A8A2E",
+          "solo": "#F2A900",
+          "mute": "#1C9AD6",
+          "warning": "#B05800",
+          "error": "#C8101E",
+          "offline": "#737373"
         },
         "meter": {
           "background": "#1A1A1A",
-          "low": "#1DB052",
-          "mid": "#F2C400",
-          "high": "#F26A0C",
-          "clip": "#E81A2C"
+          "low": "#3CB043",
+          "mid": "#F2C200",
+          "high": "#F07A00",
+          "clip": "#E0201B"
         },
         "graph": {
-          "line": "#111111",
-          "fill": "#0A5FC23D",
-          "grid": "#00000024",
-          "handle": "#111111",
-          "handleSelected": "#0A5FC2"
+          "line": "#1A1A1A",
+          "fill": "#C2006E2E",
+          "grid": "#00000021",
+          "handle": "#000000",
+          "handleSelected": "#000000"
         },
         "control": {
-          "gain": "#5A5A5A",
-          "eqLow": "#D21E2E",
-          "eqLowMid": "#E26800",
-          "eqHighMid": "#14872E",
-          "eqHigh": "#0A5FC2",
-          "send": "#7A2DC8",
-          "pan": "#00899A",
-          "dynamics": "#C8197A",
-          "filter": "#9A6A00"
+          "gain": "#555555",
+          "eqLow": "#E0201B",
+          "eqLowMid": "#E07000",
+          "eqHighMid": "#2A8A2E",
+          "eqHigh": "#1C7AD6",
+          "send": "#7B3FC9",
+          "pan": "#00A0A0",
+          "dynamics": "#C2006E",
+          "filter": "#A05A00"
         },
         "strip": {
-          "channel": "#5C5C5C",
-          "instrument": "#14872E",
-          "auxReturn": "#7A2DC8",
-          "bus": "#E26800",
-          "master": "#0A5FC2"
+          "channel": "#0E6FC7",
+          "instrument": "#2A8436",
+          "auxReturn": "#7B3FC9",
+          "bus": "#C24E00",
+          "master": "#C2006E"
         },
         "brand": {
           "gold": "#EFC031",
@@ -387,9 +411,9 @@
           "l": 0
         },
         "iconStroke": {
-          "s16": 1.0,
-          "s24": 1.2,
-          "s32": 1.6
+          "s16": 1.6,
+          "s24": 2.0,
+          "s32": 2.4
         },
         "type": {
           "caption": {
@@ -402,26 +426,26 @@
           },
           "label": {
             "size": 11,
-            "weight": "medium"
-          },
-          "title": {
-            "size": 15,
             "weight": "semibold"
           },
+          "title": {
+            "size": 20,
+            "weight": "light"
+          },
           "display": {
-            "size": 24,
-            "weight": "bold"
+            "size": 42,
+            "weight": "light"
           }
         },
         "knob": {
-          "skirt": "#E4E4E4",
+          "skirt": "#E2E2E2",
           "cap": "#1A1A1A",
-          "track": "#C9C9C9",
+          "track": "#C8C8C8",
           "indicator": "#FFFFFF"
         },
         "fader": {
-          "well": "#1A1A1A",
-          "scale": "#4A4A4A",
+          "well": "#262626",
+          "scale": "#3D3D3D",
           "capLine": "#FFFFFF"
         },
         "relief": {
@@ -433,14 +457,26 @@
           "panelBottom": "#00000000"
         },
         "swatch": {
-          "red": "#D21E2E",
-          "orange": "#CC5A00",
-          "yellow": "#9C7C00",
-          "green": "#14872E",
-          "teal": "#00838F",
-          "blue": "#0A5FC2",
-          "purple": "#7A2DC8",
-          "pink": "#C8197A"
+          "red": "#CC1F1A",
+          "orange": "#B34D00",
+          "yellow": "#866A00",
+          "green": "#2A7D2A",
+          "teal": "#007A7E",
+          "blue": "#1060C0",
+          "purple": "#7036C0",
+          "pink": "#C0106A"
+        },
+        "keys": {
+          "white": "#FFFFFF",
+          "black": "#1A1A1A"
+        },
+        "readout": {
+          "background": "#E2E2E2",
+          "text": "#000000"
+        },
+        "band": {
+          "light": "#00000000",
+          "dark": "#00000000"
         }
       }
     },
@@ -450,35 +486,35 @@
       "appearance": "dark",
       "knobFinish": "shaded",
       "placeholder": false,
-      "note": "Realistic console drawn in code: blue-grey metal panels, cream legends, shaded caps, LED-style meters.",
+      "note": "Realistic analogue console drawn in code: charcoal panels, grey and navy bands, knurled function-coloured knobs.",
       "values": {
         "surface": {
-          "window": "#14181D",
-          "panel": "#2C333B",
-          "raised": "#3B444E",
-          "inset": "#0E1115",
-          "separator": "#000000A6",
+          "window": "#141619",
+          "panel": "#2B2D31",
+          "raised": "#45484E",
+          "inset": "#0C0D0F",
+          "separator": "#000000B3",
           "selection": "#D8B45C",
           "focusRing": "#E6BE5A"
         },
         "text": {
-          "primary": "#EEE7D3",
-          "secondary": "#BDB6A3",
-          "disabled": "#6F747B",
-          "inverse": "#14181D"
+          "primary": "#F2EEE2",
+          "secondary": "#C4BFB1",
+          "disabled": "#73767C",
+          "inverse": "#141619"
         },
         "accent": {
           "accent": "#E6BE5A",
-          "onAccent": "#14181D"
+          "onAccent": "#141619"
         },
         "state": {
-          "record": "#FF5144",
+          "record": "#FF4A3D",
           "play": "#4FD474",
-          "solo": "#FFD447",
-          "mute": "#FF9233",
+          "solo": "#F2D13A",
+          "mute": "#E0443A",
           "warning": "#FFB442",
           "error": "#FF5144",
-          "offline": "#7F8892"
+          "offline": "#80868E"
         },
         "meter": {
           "background": "#07090B",
@@ -491,26 +527,26 @@
           "line": "#A3C7EA",
           "fill": "#5C8EC259",
           "grid": "#FFFFFF14",
-          "handle": "#EEE7D3",
-          "handleSelected": "#FFD447"
+          "handle": "#F2EEE2",
+          "handleSelected": "#F2D13A"
         },
         "control": {
-          "gain": "#C9CED3",
-          "eqLow": "#EA5E54",
-          "eqLowMid": "#EAA444",
-          "eqHighMid": "#5ECB7A",
-          "eqHigh": "#5CAAEA",
-          "send": "#B28CEA",
-          "pan": "#6ECBDA",
-          "dynamics": "#EA74AA",
-          "filter": "#DAAA62"
+          "gain": "#C8342C",
+          "eqLow": "#26282C",
+          "eqLowMid": "#BDC1C6",
+          "eqHighMid": "#A9ADB3",
+          "eqHigh": "#2E3035",
+          "send": "#2F9E4E",
+          "pan": "#E8C22E",
+          "dynamics": "#A8329E",
+          "filter": "#6E7178"
         },
         "strip": {
-          "channel": "#C6CACF",
-          "instrument": "#5FBF80",
-          "auxReturn": "#6C9CE2",
-          "bus": "#E3B44C",
-          "master": "#E2605A"
+          "channel": "#B9BDC2",
+          "instrument": "#959AA1",
+          "auxReturn": "#3F78D0",
+          "bus": "#C8342C",
+          "master": "#E8C22E"
         },
         "brand": {
           "gold": "#EFC031",
@@ -562,23 +598,23 @@
           }
         },
         "knob": {
-          "skirt": "#181C21",
-          "cap": "#5A636E",
-          "track": "#0E1115",
-          "indicator": "#EEE7D3"
+          "skirt": "#1C1D20",
+          "cap": "#5A5E66",
+          "track": "#0C0D0F",
+          "indicator": "#F7F7F2"
         },
         "fader": {
-          "well": "#07090B",
-          "scale": "#D2CBB7",
-          "capLine": "#16191C"
+          "well": "#020203",
+          "scale": "#E2DDCF",
+          "capLine": "#F7F7F2"
         },
         "relief": {
-          "highlight": "#FFFFFF57",
+          "highlight": "#FFFFFF59",
           "shadow": "#000000B3",
-          "capTop": "#FFFFFF66",
-          "capBottom": "#00000059",
-          "panelTop": "#37404A",
-          "panelBottom": "#232930"
+          "capTop": "#FFFFFF73",
+          "capBottom": "#00000066",
+          "panelTop": "#33363B",
+          "panelBottom": "#25272B"
         },
         "swatch": {
           "red": "#FF5D52",
@@ -589,6 +625,18 @@
           "blue": "#66A9FF",
           "purple": "#B892FF",
           "pink": "#FF80C2"
+        },
+        "keys": {
+          "white": "#F2F0EA",
+          "black": "#101113"
+        },
+        "readout": {
+          "background": "#07090B",
+          "text": "#FFC24A"
+        },
+        "band": {
+          "light": "#3C3F45",
+          "dark": "#1D2738"
         }
       }
     },
@@ -603,7 +651,7 @@
         "surface": {
           "window": "#00ACEC",
           "panel": "#FFFFFF",
-          "raised": "#EFC031",
+          "raised": "#EFEFEF",
           "inset": "#EAF6FC",
           "separator": "#000000",
           "selection": "#EFC031",
@@ -657,7 +705,7 @@
           "channel": "#757575",
           "instrument": "#2E7D32",
           "auxReturn": "#6A3FA0",
-          "bus": "#EFC031",
+          "bus": "#B08300",
           "master": "#0077A8"
         },
         "brand": {
@@ -737,6 +785,178 @@
           "blue": "#0077A8",
           "purple": "#6A3FA0",
           "pink": "#C2185B"
+        },
+        "keys": {
+          "white": "#FFFFFF",
+          "black": "#222222"
+        },
+        "readout": {
+          "background": "#EAF6FC",
+          "text": "#222222"
+        },
+        "band": {
+          "light": "#00000000",
+          "dark": "#00000000"
+        }
+      }
+    },
+    {
+      "id": "eg13",
+      "name": "EG13",
+      "appearance": "light",
+      "knobFinish": "flat",
+      "placeholder": false,
+      "note": "From the EG13 synth: light grey sections on a mid-grey canvas, black ring knobs, teal and pink chips, lime readouts.",
+      "values": {
+        "surface": {
+          "window": "#8C8C89",
+          "panel": "#E6E6E6",
+          "raised": "#D5D5D4",
+          "inset": "#FFFFFF",
+          "separator": "#00000033",
+          "selection": "#006E78",
+          "focusRing": "#006E78"
+        },
+        "text": {
+          "primary": "#141212",
+          "secondary": "#252121",
+          "disabled": "#7E7E7C",
+          "inverse": "#FFFFFF"
+        },
+        "accent": {
+          "accent": "#006E78",
+          "onAccent": "#FFFFFF"
+        },
+        "state": {
+          "record": "#C42C4E",
+          "play": "#3A8A2A",
+          "solo": "#AFD22C",
+          "mute": "#00A1A7",
+          "warning": "#5E3200",
+          "error": "#C42C4E",
+          "offline": "#6E6E6E"
+        },
+        "meter": {
+          "background": "#1E1E1E",
+          "low": "#9CC428",
+          "mid": "#E2D23A",
+          "high": "#F08A2E",
+          "clip": "#DA4061"
+        },
+        "graph": {
+          "line": "#232020",
+          "fill": "#00A1A740",
+          "grid": "#00000026",
+          "handle": "#232020",
+          "handleSelected": "#DA4061"
+        },
+        "control": {
+          "gain": "#FFFFFF",
+          "eqLow": "#F4F4F4",
+          "eqLowMid": "#E6E6E6",
+          "eqHighMid": "#D8D8D8",
+          "eqHigh": "#CACACA",
+          "send": "#00A1A7",
+          "pan": "#DA4061",
+          "dynamics": "#BDBDBD",
+          "filter": "#EFEFEF"
+        },
+        "strip": {
+          "channel": "#FFFFFF",
+          "instrument": "#00A1A7",
+          "auxReturn": "#DA4061",
+          "bus": "#333333",
+          "master": "#AFD22C"
+        },
+        "brand": {
+          "gold": "#EFC031",
+          "cyan": "#00ACEC",
+          "cyanInk": "#0077A8",
+          "ink": "#222222",
+          "paper": "#FFFFFF",
+          "rule": "#000000"
+        },
+        "spacing": {
+          "xxs": 2,
+          "xs": 4,
+          "s": 8,
+          "m": 12,
+          "l": 16,
+          "xl": 24
+        },
+        "radius": {
+          "none": 0,
+          "s": 3,
+          "m": 6,
+          "l": 10
+        },
+        "iconStroke": {
+          "s16": 1.0,
+          "s24": 1.2,
+          "s32": 1.6
+        },
+        "type": {
+          "caption": {
+            "size": 10,
+            "weight": "regular"
+          },
+          "body": {
+            "size": 13,
+            "weight": "regular"
+          },
+          "label": {
+            "size": 11,
+            "weight": "medium"
+          },
+          "title": {
+            "size": 15,
+            "weight": "semibold"
+          },
+          "display": {
+            "size": 24,
+            "weight": "bold"
+          }
+        },
+        "knob": {
+          "skirt": "#000000",
+          "cap": "#FFFFFF",
+          "track": "#2E2E2E",
+          "indicator": "#000000"
+        },
+        "fader": {
+          "well": "#1E1E1E",
+          "scale": "#232020",
+          "capLine": "#000000"
+        },
+        "relief": {
+          "highlight": "#00000000",
+          "shadow": "#00000000",
+          "capTop": "#00000000",
+          "capBottom": "#00000000",
+          "panelTop": "#00000000",
+          "panelBottom": "#00000000"
+        },
+        "swatch": {
+          "red": "#C42C4E",
+          "orange": "#B04E00",
+          "yellow": "#7E6E00",
+          "green": "#4A7A10",
+          "teal": "#007F8A",
+          "blue": "#2F62B8",
+          "purple": "#6E3FA8",
+          "pink": "#A8287A"
+        },
+        "keys": {
+          "white": "#FFFFFF",
+          "black": "#1A1A1A"
+        },
+        "readout": {
+          "background": "#383838",
+          "text": "#AFD22C"
+        },
+        "band": {
+          "light": "#00000000",
+          "dark": "#00000000"
         }
       }
     }

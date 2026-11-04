@@ -26,6 +26,11 @@ NEW_GROUPS = {
     "fader": ["well", "scale", "capLine"],
     "relief": ["highlight", "shadow", "capTop", "capBottom", "panelTop", "panelBottom"],
     "swatch": ["red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"],
+    # G1 round 1 (owner, 2026-11-03): piano keys in their own colours, readouts (number boxes and
+    # the transport display), and the section bands behind a console strip (clear elsewhere).
+    "keys": ["white", "black"],
+    "readout": ["background", "text"],
+    "band": ["light", "dark"],
 }
 SYSTEM_STACK = "system-ui, sans-serif"
 WEIGHTS = {"ultraLight": 100, "thin": 200, "light": 300, "regular": 400, "medium": 500,
@@ -152,7 +157,7 @@ def knob(d, value, arc="pan", origin=0.0, disabled=False):
     length = 0.42 * cap
     centre = 0.25 * cap
     dis = " dis" if disabled else ""
-    return (f'<div class="knob{dis}" style="width:{d}px;height:{d}px">'
+    return (f'<div class="knob f-{arc}{dis}" style="width:{d}px;height:{d}px">'
             f'<svg viewBox="0 0 {d} {d}" width="{d}" height="{d}">'
             f'<circle class="kskirt" cx="{c}" cy="{c}" r="{c}"/>'
             f'<path class="ktrack" d="{_arc(c, c, r, -135, 135)}" style="stroke-width:{stroke:.2f}px"/>'
@@ -268,10 +273,11 @@ def strip(s, height=None, selected=False):
     # Sends.
     sends = []
     for target, db, pre, on in s.get("sends", []):
+        fn = "fxsend" if target in AUX_RETURNS else "send"
         name_cls = "sendname" + ("" if on else " off")
         chip = '<span class="chip">PRE</span>' if pre else ""
         sends.append(f'<div class="send"><div class="{name_cls}"><span>{_e(target)}</span>{chip}</div>'
-                     f'<div class="sendrow">{knob(28, _fader_pos(db), "send", disabled=not on)}'
+                     f'<div class="sendrow">{knob(28, _fader_pos(db), fn, disabled=not on)}'
                      f'{numbox(_db(db))}</div></div>')
     blanks = '<div class="send blank"></div>' * max(0, 2 - len(sends))
     parts.append(f'<div class="sec sends"><div class="lab">Sends</div>{"".join(sends)}'
@@ -300,6 +306,7 @@ def strip(s, height=None, selected=False):
     return "".join(parts)
 
 
+AUX_RETURNS = {"Reverb"}
 STRIPS = [
     {"name": "Built-in Synth", "kind": "instrument", "kindLabel": "Instrument", "instrument": "Built-in Synth",
      "inserts": [("Chorus", "live", False)], "sends": [("Reverb", -20.0, False, False)],
@@ -410,7 +417,7 @@ def arrangement():
         for start, length, label, kindr, selr in regions:
             w = length * BAR - 2
             body = _wave(i * 5 + start, w - 2, 40) if kindr == "audio" else _midi(i * 3 + start, w - 2, 40)
-            regs.append(f'<div class="region{" sel" if selr else ""}" style="left:{start * BAR + 1}px;width:{w}px">'
+            regs.append(f'<div class="region{" sel" if selr else ""}" data-kind="{kind}" style="left:{start * BAR + 1}px;width:{w}px">'
                         f'<div class="rlabel">{_e(label)}</div>{body}</div>')
         grid = "".join(f'<i style="left:{j * BAR}px"></i>' for j in range(33))
         lanes.append(f'<div class="lane{sel}">{head}<div class="ltrack"><div class="lgrid">{grid}</div>'
@@ -536,11 +543,11 @@ def mix_window():
 
 def controls_sheet():
     knobs = (f'<div class="cgroup"><div class="ctitle">Knobs</div><div class="crow knobs">'
-             f'<figure>{knob(28, 0.62, "send")}{numbox(f"{MINUS}8.0 dB")}<figcaption>Small 28 · send'
+             f'<figure class="hl-teal">{knob(28, 0.62, "send")}{numbox(f"{MINUS}8.0 dB")}<figcaption>Small 28 · send'
              f'</figcaption></figure>'
              f'<figure>{knob(38, 0.38, "pan", origin=0.5)}{numbox("L 24")}<figcaption>Medium 38 · pan, '
              f'bipolar</figcaption></figure>'
-             f'<figure>{knob(48, 0.78, "gain")}{numbox("+4.5 dB")}<figcaption>Large 48 · gain'
+             f'<figure class="hl-pink">{knob(48, 0.78, "gain")}{numbox("+4.5 dB")}<figcaption>Large 48 · gain'
              f'</figcaption></figure>'
              f'<figure>{knob(38, 0.7, "pan", origin=0.5, disabled=True)}{numbox("R 40")}'
              f'<figcaption>Disabled</figcaption></figure></div>'
@@ -586,6 +593,18 @@ def swatch_sheet():
             f'<div class="ctitle">Piano roll lane colours</div><div class="rollbox">{roll}</div></div>')
 
 
+FINISH_NOTES = {
+    "shaded": "Shaded: caps drawn from relief.capTop to relief.capBottom with a one-point highlight bevel "
+              "and a drop shadow, in CSS gradients and shadows only.",
+    "flat": "Flat: caps are one solid colour; relief tokens are clear.",
+    "console": "Shaded console knobs: a knurled skirt (a repeating gradient of relief.highlight and "
+               "relief.shadow over knob.skirt), a cap in its function colour shaded from relief.capTop to "
+               "relief.capBottom, and a pointer line. The value arc uses the family's arc-off option, so "
+               "the pointer shows the value. Gain red, dynamics purple, EQ charcoal with light-grey mids, "
+               "aux sends green, FX sends blue (the return's colour), pan yellow.",
+}
+
+
 def finish_sheet(theme):
     fin = theme["knobFinish"]
     knobs = "".join(f'<figure>{knob(d, v, a, origin=o)}<figcaption>{n} {d}</figcaption></figure>'
@@ -596,7 +615,7 @@ def finish_sheet(theme):
     return (f'<div class="fsheet"><div class="ctitle">Knob finish: {fin}</div>'
             f'<div class="finrow"><div class="finpanel">{knobs}{caps}</div>'
             f'<div class="finpanel big">{knob(96, 0.66, "gain")}</div>'
-            f'<p class="finnote">{"Shaded: caps drawn from relief.capTop to relief.capBottom with a one-point highlight bevel and a drop shadow, in CSS gradients and shadows only." if fin == "shaded" else "Flat: caps are one solid colour; relief tokens are clear."} '
+            f'<p class="finnote">{FINISH_NOTES.get(theme["id"], FINISH_NOTES[fin])} '
             f"Geometry is the family’s: skirts 28, 38 and 48; cap ratio 0.618, 0.618 and 0.676; "
             f"270° sweep; arc 0.7 of the skirt band. The 96 is the large knob at 200 %.</p></div></div>")
 
@@ -669,12 +688,13 @@ SCRIPT = """
 
 def render(palettes: dict) -> str:
     themes = palettes["themes"]
+    label = "All " + ["one", "two", "three", "four", "five", "six", "seven", "eight"][len(themes) - 1]
     first = themes[0]
     blocks = "\n".join(_theme_block(t) for t in themes)
     tabs = "".join(f'<button class="tab" data-tab="{t["id"]}">{_e(t["name"])}</button>' for t in themes)
-    tabs += '<button class="tab" data-tab="compare">All five</button>'
+    tabs += f'<button class="tab" data-tab="compare">{label}</button>'
     panels = "".join(theme_panel(t) for t in themes)
-    compare = (f'<div class="cpanel" data-tab="compare" hidden><div class="tmeta"><h1>All five</h1>'
+    compare = (f'<div class="cpanel" data-tab="compare" hidden><div class="tmeta"><h1>{label}</h1>'
                f"<p>Each theme’s knobs in its finish, its fader caps by kind, swatches, toggles and text "
                f"roles, side by side.</p></div>{compare_sheet(themes)}</div>")
     script = SCRIPT % (json.dumps([t["id"] for t in themes]),
@@ -700,12 +720,144 @@ def _kind_css():
         out.append(f".am-{m}{{background:color-mix(in srgb,var({var}) 20%,var(--surface-raised));"
                    f"border-color:color-mix(in srgb,var({var}) 70%,var(--surface-separator))}}"
                    f".am-{m} i{{background:var({var})}}")
-    arcs = {"pan": "--control-pan", "send": "--control-send", "gain": "--control-gain", "eqlow": "--control-eq-low",
+    arcs = {"pan": "--control-pan", "send": "--control-send", "fxsend": "--control-send", "gain": "--control-gain", "eqlow": "--control-eq-low",
             "eqlowmid": "--control-eq-low-mid", "eqhighmid": "--control-eq-high-mid",
             "eqhigh": "--control-eq-high", "dynamics": "--control-dynamics", "filter": "--control-filter"}
     for a, var in arcs.items():
         out.append(f".a-{a}{{stroke:var({var})}}")
     return "\n".join(out) + "\n"
+
+
+LOOKS_FUNCTIONS = {"gain": "--control-gain", "pan": "--control-pan", "send": "--control-send",
+                   "fxsend": "--strip-aux-return", "eqlow": "--control-eq-low", "eqlowmid": "--control-eq-low-mid",
+                   "eqhighmid": "--control-eq-high-mid", "eqhigh": "--control-eq-high",
+                   "dynamics": "--control-dynamics", "filter": "--control-filter"}
+LIGHT_CAPS = ["pan", "eqlowmid", "eqhighmid"]
+
+# Per-theme drawing styles (G1 round 1). They change shape, weight and layering only; every colour
+# still comes from the theme's variables.
+LOOKS = """
+/* Flat: tiles, square, no outlines or shadows, big light type */
+[data-theme="flat"] .tbtn,[data-theme="flat"] .pick,[data-theme="flat"] .slot,[data-theme="flat"] .tog,
+[data-theme="flat"] .amenu,[data-theme="flat"] .seg,[data-theme="flat"] .segb,[data-theme="flat"] .nbox,
+[data-theme="flat"] .eqempty,[data-theme="flat"] .fcap,[data-theme="flat"] .region,[data-theme="flat"] .ptab,
+[data-theme="flat"] .lcdgroup,[data-theme="flat"] .tab{border-color:transparent;box-shadow:none}
+[data-theme="flat"] .pick.dim,[data-theme="flat"] .slot.add,[data-theme="flat"] .eqempty{background:var(--surface-window)}
+[data-theme="flat"] .slot{background:var(--surface-raised)}
+[data-theme="flat"] .strip{border-right:none}
+[data-theme="flat"] .mstrips{gap:4px;border:none;padding-left:4px}
+[data-theme="flat"] .mmaster{border:none;padding-right:4px}
+[data-theme="flat"] .cbar{height:48px;margin-bottom:-42px}
+[data-theme="flat"] .sname{color:var(--text-inverse);font-size:calc(var(--type-title-size) * .8);
+ font-weight:var(--type-title-weight);text-align:left;padding:0 4px;line-height:20px}
+[data-theme="flat"] .skind{color:var(--text-inverse);text-align:left;padding:0 4px;text-transform:lowercase}
+[data-theme="flat"] .lab,[data-theme="flat"] .mtitle,[data-theme="flat"] .phdr,[data-theme="flat"] .rhead{
+ text-transform:lowercase;letter-spacing:0;color:var(--text-primary);font-weight:var(--type-title-weight)}
+[data-theme="flat"] .lab{font-size:var(--type-body-size);line-height:16px}
+[data-theme="flat"] .mtitle,[data-theme="flat"] .phdr,[data-theme="flat"] .rhead{font-size:var(--type-title-size)}
+[data-theme="flat"] .phdr{height:40px;border-bottom:none}
+[data-theme="flat"] .titlebar{justify-content:flex-start;padding-left:var(--spacing-m);height:36px;
+ font-size:var(--type-title-size);font-weight:var(--type-title-weight);text-transform:lowercase;
+ color:var(--text-primary);border-bottom:none}
+[data-theme="flat"] .lcdgroup{background:transparent;gap:4px}
+[data-theme="flat"] .lcd{background:var(--accent-accent);color:var(--accent-on-accent)}
+[data-theme="flat"] .lcdl{color:var(--accent-on-accent);text-transform:lowercase;letter-spacing:0}
+[data-theme="flat"] .lcdv{font-weight:var(--type-title-weight);font-size:var(--type-title-size)}
+[data-theme="flat"] .tbtn.on,[data-theme="flat"] .ptab.on,[data-theme="flat"] .tab.on{background:var(--accent-accent);
+ color:var(--accent-on-accent)}
+[data-theme="flat"] .tbtn.on .ic{color:var(--accent-on-accent)}
+[data-theme="flat"] .status{background:var(--accent-accent);color:var(--accent-on-accent);border-top:none}
+[data-theme="flat"] .lkind{width:10px}
+[data-theme="flat"] .lname{font-weight:var(--type-title-weight);font-size:calc(var(--type-title-size) * .8)}
+[data-theme="flat"] .rlabel{color:var(--text-inverse)}
+[data-theme="flat"] .fwell{width:4px;left:18px;border-radius:0}
+[data-theme="flat"] .mbar,[data-theme="flat"] .hmeter{border-radius:0}
+[data-theme="flat"] .knob .ktrack,[data-theme="flat"] .knob .karc{stroke-linecap:butt}
+[data-theme="flat"] .csheet,[data-theme="flat"] .finpanel,[data-theme="flat"] .ccol{border-color:transparent}
+[data-theme="flat"] .shead,[data-theme="flat"] .ctitle{text-transform:lowercase;letter-spacing:0;
+ font-weight:var(--type-title-weight);font-size:var(--type-title-size);color:var(--text-primary)}
+
+/* Console: knurled function-coloured knobs, ridged caps in a long slot, banded panels, printed legends */
+[data-theme="console"] .knob svg{display:none}
+[data-theme="console"] .knob::before{content:"";position:absolute;inset:0;border-radius:50%;
+ background:repeating-conic-gradient(var(--relief-highlight) 0deg 2deg,var(--knob-skirt) 2deg 6deg,
+ var(--relief-shadow) 6deg 9deg),var(--knob-skirt);
+ box-shadow:0 0 0 1px var(--relief-shadow),0 2px 4px var(--relief-shadow),0 5px 8px var(--relief-shadow)}
+[data-theme="console"] .kcap{box-shadow:inset 0 1px 0 var(--relief-highlight),inset 0 -2px 3px var(--relief-shadow),
+ 0 0 0 1px var(--relief-shadow),0 2px 3px var(--relief-shadow)}
+[data-theme="console"] .kind{border-radius:1px}
+[data-theme="console"] .fcap{border-radius:2px;border-color:var(--relief-shadow);
+ background-image:repeating-linear-gradient(180deg,transparent 0 3px,var(--relief-shadow) 3px 4px,
+ var(--relief-highlight) 4px 5px),linear-gradient(var(--relief-cap-top),var(--relief-cap-bottom));
+ box-shadow:inset 0 1px 0 var(--relief-highlight),inset 0 -1px 0 var(--relief-shadow),0 4px 7px var(--relief-shadow),
+ 0 1px 1px var(--relief-shadow)}
+[data-theme="console"] .fcap i{border-top-width:2px;top:24px;left:0;right:0}
+[data-theme="console"] .fwell{left:18px;width:4px;top:2px;bottom:2px;border-radius:2px;
+ box-shadow:0 0 0 2px var(--surface-inset),0 0 0 3px var(--relief-highlight)}
+[data-theme="console"] .strip .eqsec,[data-theme="console"] .strip .inserts,[data-theme="console"] .strip .panrow{
+ background:var(--band-dark);margin:0 -6px;padding:4px 6px}
+[data-theme="console"] .strip .sends{background:var(--band-light);margin:0 -6px;padding:4px 6px}
+[data-theme="console"] .strip .panrow{padding:0 6px;height:46px}
+[data-theme="console"] .lab,[data-theme="console"] .lcdl,[data-theme="console"] .mtitle,[data-theme="console"] .phdr,
+[data-theme="console"] .ctitle{text-transform:uppercase;letter-spacing:.16em;font-weight:700;font-size:9px;
+ color:var(--text-primary)}
+[data-theme="console"] .sname{text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+[data-theme="console"] .skind{text-transform:uppercase;letter-spacing:.12em;font-size:9px}
+[data-theme="console"] .mark span{font-weight:600}
+[data-theme="console"] .mbar::after{content:"";position:absolute;inset:0;
+ background:repeating-linear-gradient(0deg,transparent 0 3px,var(--meter-background) 3px 4px)}
+[data-theme="console"] .lcdv{letter-spacing:.1em}
+
+/* EG13: dark header, grey canvas with light section panels, ring knobs, chips, lime readouts */
+[data-theme="eg13"] .titlebar,[data-theme="eg13"] .transport,[data-theme="eg13"] .status{
+ background:var(--readout-background);color:var(--text-inverse);border-color:transparent;box-shadow:none}
+[data-theme="eg13"] .transport .tbtn{background:color-mix(in srgb,var(--text-inverse) 12%,var(--readout-background));
+ color:var(--text-inverse);border-color:transparent;box-shadow:none}
+[data-theme="eg13"] .transport .tbtn.on .ic{color:var(--state-mute)}
+[data-theme="eg13"] .transport .tbtn.play.on .ic{color:var(--state-solo)}
+[data-theme="eg13"] .lcdgroup{border-color:transparent;background:transparent;gap:4px;box-shadow:none}
+[data-theme="eg13"] .seg{background:var(--readout-background);border-color:transparent}
+[data-theme="eg13"] .segb{color:var(--readout-text);text-transform:uppercase;font-weight:700;letter-spacing:.06em;
+ border-color:transparent}
+[data-theme="eg13"] .segb.on{background:var(--readout-text);color:var(--readout-background)}
+[data-theme="eg13"] .lab,[data-theme="eg13"] .skind,[data-theme="eg13"] .sname,[data-theme="eg13"] .lcdl,
+[data-theme="eg13"] .mtitle,[data-theme="eg13"] .phdr,[data-theme="eg13"] .ptab,[data-theme="eg13"] figcaption,
+[data-theme="eg13"] .lname,[data-theme="eg13"] .rhead,[data-theme="eg13"] .ctitle,[data-theme="eg13"] .pick,
+[data-theme="eg13"] .slot,[data-theme="eg13"] .amenu,[data-theme="eg13"] .tbtn{text-transform:uppercase;
+ font-stretch:condensed;font-weight:700;letter-spacing:.03em}
+[data-theme="eg13"] .lcdl{color:var(--readout-text)}
+[data-theme="eg13"] .nbox{border-color:transparent;box-shadow:none;font-weight:700}
+[data-theme="eg13"] .sendname{text-transform:uppercase;font-weight:700}
+[data-theme="eg13"] .slot{background:var(--readout-background);color:var(--readout-text);border-color:transparent;
+ box-shadow:none}
+[data-theme="eg13"] .slot.add,[data-theme="eg13"] .eqempty,[data-theme="eg13"] .pick.dim{background:transparent;
+ color:var(--text-secondary);border:1px solid var(--surface-separator)}
+[data-theme="eg13"] .mixer{background:var(--surface-window)}
+[data-theme="eg13"] .mstrips{gap:8px;padding:8px;border:none}
+[data-theme="eg13"] .mmaster{padding:8px;border:none}
+[data-theme="eg13"] .strip{border:none;border-radius:var(--radius-m);box-shadow:none}
+[data-theme="eg13"] .strip.selected{box-shadow:inset 0 0 0 2px var(--accent-accent)}
+[data-theme="eg13"] .strip.selected .sname{background:var(--accent-accent);color:var(--accent-on-accent);
+ border-radius:var(--radius-s)}
+[data-theme="eg13"] .lpane{width:134px;padding:7px;border-right:none;background:var(--surface-window)}
+[data-theme="eg13"] .lpane .strip{border-radius:var(--radius-m)}
+[data-theme="eg13"] .cbar{box-shadow:inset 0 0 0 1px var(--text-primary)}
+[data-theme="eg13"] .fcap{border-color:var(--knob-skirt)}
+[data-theme="eg13"] .chip{background:var(--accent-accent);color:var(--accent-on-accent)}
+[data-theme="eg13"] .hl-teal .kcap{background:var(--state-mute)}
+[data-theme="eg13"] .hl-pink .kcap{background:var(--control-pan)}
+[data-theme="eg13"] .hl-teal figcaption,[data-theme="eg13"] .hl-pink figcaption{padding:1px 5px;
+ border-radius:var(--radius-s);color:var(--accent-on-accent)}
+[data-theme="eg13"] .hl-teal figcaption{background:var(--accent-accent)}
+[data-theme="eg13"] .hl-pink figcaption{background:var(--state-record)}
+[data-theme="eg13"] .ptab.on{background:var(--readout-background);color:var(--readout-text);border-color:transparent}
+""" + "".join(
+    f'[data-theme="console"] .knob.f-{f} .kcap{{background-color:var({v})}}\n' for f, v in LOOKS_FUNCTIONS.items()
+) + "".join(
+    f'[data-theme="console"] .knob.f-{f} .kind{{background:var(--surface-inset)}}\n' for f in LIGHT_CAPS
+) + "".join(
+    f'[data-theme="flat"] .region[data-kind="{k}"] .rlabel{{background:var({v[0]})}}\n' for k, v in KINDS.items()
+)
 
 
 CSS = """
@@ -767,8 +919,8 @@ figcaption{font-size:var(--type-caption-size);color:var(--text-secondary);white-
 .lcdgroup{display:flex;gap:1px;background:var(--surface-separator);border:1px solid var(--surface-separator);
  border-radius:var(--radius-m);overflow:hidden;box-shadow:inset 0 1px 3px var(--relief-shadow)}
 .lcd{display:flex;flex-direction:column;justify-content:center;height:38px;padding:0 var(--spacing-m);
- background:var(--surface-inset);min-width:74px}
-.lcdl{font-size:var(--type-caption-size);color:var(--text-secondary);text-transform:uppercase;letter-spacing:.08em;
+ background:var(--readout-background);color:var(--readout-text);min-width:74px}
+.lcdl{font-size:var(--type-caption-size);color:color-mix(in srgb,var(--readout-text) 72%,var(--readout-background));text-transform:uppercase;letter-spacing:.08em;
  line-height:1.1}
 .lcdv{font-size:var(--type-title-size);font-weight:var(--type-title-weight);letter-spacing:.04em;line-height:1.25;
  white-space:nowrap}
@@ -848,10 +1000,10 @@ figcaption{font-size:var(--type-caption-size);color:var(--text-secondary);white-
 .pkeys{width:56px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--surface-separator)}
 .pkruler{height:18px;flex:none;border-bottom:1px solid var(--surface-separator)}
 .pkeyset{position:relative;flex:none;overflow:hidden}
-.key{position:absolute;left:0;right:0;height:10px;background:var(--surface-raised);
- border-bottom:1px solid var(--surface-separator)}
-.key.blk{right:20px;background:var(--text-primary);z-index:1}
-.key span{position:absolute;right:3px;top:0;font-size:9px;line-height:9px;color:var(--text-secondary)}
+.key{position:absolute;left:0;right:0;height:10px;background:var(--keys-white);
+ border-bottom:1px solid color-mix(in srgb,var(--keys-black) 22%,transparent)}
+.key.blk{right:20px;background:var(--keys-black);z-index:1}
+.key span{position:absolute;right:3px;top:0;font-size:9px;line-height:9px;color:var(--keys-black)}
 .pvlabel{flex:1;font-size:var(--type-caption-size);color:var(--text-secondary);padding:4px;
  border-top:1px solid var(--surface-separator)}
 .pgridwrap{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
@@ -944,12 +1096,12 @@ figcaption{font-size:var(--type-caption-size);color:var(--text-secondary);white-
 
 /* number box */
 .nbox{height:22px;display:flex;align-items:center;justify-content:center;font-size:var(--type-label-size);
- font-weight:var(--type-label-weight);white-space:nowrap;background:var(--surface-inset);color:var(--text-primary);
+ font-weight:var(--type-label-weight);white-space:nowrap;background:var(--readout-background);color:var(--readout-text);
  border:1px solid var(--surface-separator);border-radius:var(--radius-s);box-shadow:inset 0 1px 2px var(--relief-shadow)}
 .nbox.editing{border:2px solid var(--surface-focus-ring);
  box-shadow:0 0 0 2px color-mix(in srgb,var(--surface-focus-ring) 35%,transparent)}
 .nbox .sel{background:var(--surface-selection);color:var(--text-inverse);padding:0 1px}
-.nbox .caret{width:1px;height:13px;background:var(--text-primary);margin-left:1px}
+.nbox .caret{width:1px;height:13px;background:var(--readout-text);margin-left:1px}
 .nbox.refused{border:2px solid var(--state-error);
  box-shadow:0 0 0 2px color-mix(in srgb,var(--state-error) 30%,transparent)}
 .hint{display:flex;align-items:center;gap:6px;font-size:var(--type-caption-size);color:var(--text-primary);
@@ -1062,15 +1214,16 @@ figcaption{font-size:var(--type-caption-size);color:var(--text-secondary);white-
  background:linear-gradient(var(--relief-panel-top),var(--relief-panel-bottom)),var(--surface-panel)}
 .finpanel.big{padding:var(--spacing-l)}
 .finnote{max-width:360px;color:var(--text-secondary);font-size:var(--type-label-size);line-height:1.45}
-.compare{display:flex;gap:var(--spacing-l);padding:var(--spacing-l)}
-.ccol{width:260px;display:flex;flex-direction:column;gap:var(--spacing-m);padding:var(--spacing-l);
+.compare{display:flex;gap:var(--spacing-m);padding:var(--spacing-l)}
+.ccol{width:216px;display:flex;flex-direction:column;gap:var(--spacing-m);padding:var(--spacing-m);
  border:1px solid var(--surface-separator);border-radius:var(--radius-m);color:var(--text-primary);
  background:linear-gradient(var(--relief-panel-top),var(--relief-panel-bottom)),var(--surface-panel)}
 .ccname{font-size:var(--type-title-size);font-weight:var(--type-title-weight)}
 .ccsub{font-size:var(--type-caption-size);color:var(--text-secondary);margin-top:-8px}
 .ccknobs{display:flex;gap:var(--spacing-m);align-items:flex-end}
 .cccaps{display:flex;gap:6px}
-.cccaps .fcap{width:36px}
+.cccaps .fcap{width:30px;height:44px}
+.cccaps .fcap i{top:21px}
 .ccbars{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
 .ccbars i{height:4px;border-radius:var(--radius-s)}
 .ccauto{display:flex;flex-direction:column;gap:4px}
@@ -1080,7 +1233,7 @@ figcaption{font-size:var(--type-caption-size);color:var(--text-secondary);white-
 .cctext .s{background:var(--surface-raised);color:var(--text-secondary)}
 .cctext .sel{background:var(--surface-selection);color:var(--text-inverse)}
 .cctext .acc{background:var(--accent-accent);color:var(--accent-on-accent)}
-"""
+""" + LOOKS
 
 
 def main(argv):
