@@ -76,7 +76,7 @@ def _theme_block(theme):
 
 def _attrs(theme):
     return (f'data-theme="{theme["id"]}" data-knob-finish="{theme["knobFinish"]}" '
-            f'data-appearance="{theme["appearance"]}"')
+            f'data-appearance="{theme["appearance"]}" data-labels="{theme["style"]["labels"]}"')
 
 
 def _e(text):
@@ -693,6 +693,7 @@ SCRIPT = """
     body.setAttribute('data-theme',base);
     body.setAttribute('data-knob-finish',finishes[base]);
     body.setAttribute('data-appearance',appearances[base]);
+    body.setAttribute('data-labels',labels[base]);
     body.classList.toggle('solo',!!only);
     document.querySelectorAll('.tpanel,.cpanel').forEach(function(p){
       p.hidden=p.getAttribute('data-tab')!==id;});
@@ -702,7 +703,7 @@ SCRIPT = """
       s.hidden=!!only&&s.getAttribute('data-section')!==only;});
     body.setAttribute('data-height',document.documentElement.scrollHeight);
   }
-  var appearances=%s;
+  var appearances=%s, labels=%s;
   document.querySelectorAll('.tab').forEach(function(t){
     t.addEventListener('click',function(){location.hash=t.getAttribute('data-tab');});});
   window.addEventListener('hashchange',show);
@@ -726,7 +727,8 @@ def render(palettes: dict) -> str:
                f"roles, side by side.</p></div>{compare_sheet(themes)}</div>")
     script = SCRIPT % (json.dumps([t["id"] for t in themes]),
                        json.dumps({t["id"]: t["knobFinish"] for t in themes}),
-                       json.dumps({t["id"]: t["appearance"] for t in themes}))
+                       json.dumps({t["id"]: t["appearance"] for t in themes}),
+                       json.dumps({t["id"]: t["style"]["labels"] for t in themes}))
     return (
         "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">\n"
         "<title>VizDAW 0.2.0 themes — Gate G1 mockups</title>\n"
@@ -860,17 +862,20 @@ LOOKS = """
 [data-theme="eg13"] .transport .tbtn.play.on .ic{color:var(--state-solo)}
 [data-theme="eg13"] .lcdgroup{border-color:transparent;background:transparent;gap:4px;box-shadow:none}
 [data-theme="eg13"] .seg{background:var(--readout-background);border-color:transparent}
-[data-theme="eg13"] .segb{color:var(--readout-text);text-transform:uppercase;font-weight:700;letter-spacing:.06em;
- border-color:transparent}
+[data-theme="eg13"] .segb{color:var(--readout-text);border-color:transparent}
 [data-theme="eg13"] .segb.on{background:var(--readout-text);color:var(--readout-background)}
-[data-theme="eg13"] .lab,[data-theme="eg13"] .skind,[data-theme="eg13"] .sname,[data-theme="eg13"] .lcdl,
-[data-theme="eg13"] .mtitle,[data-theme="eg13"] .phdr,[data-theme="eg13"] .ptab,[data-theme="eg13"] figcaption,
-[data-theme="eg13"] .lname,[data-theme="eg13"] .rhead,[data-theme="eg13"] .ctitle,[data-theme="eg13"] .pick,
-[data-theme="eg13"] .slot,[data-theme="eg13"] .amenu,[data-theme="eg13"] .tbtn{text-transform:uppercase;
+[data-labels="condensedCaps"] .segb{text-transform:uppercase;font-weight:700;letter-spacing:.06em}
+[data-labels="condensedCaps"] .lab,[data-labels="condensedCaps"] .skind,[data-labels="condensedCaps"] .sname,
+[data-labels="condensedCaps"] .lcdl,[data-labels="condensedCaps"] .mtitle,[data-labels="condensedCaps"] .phdr,
+[data-labels="condensedCaps"] .ptab,[data-labels="condensedCaps"] figcaption,[data-labels="condensedCaps"] .lname,
+[data-labels="condensedCaps"] .rhead,[data-labels="condensedCaps"] .ctitle,[data-labels="condensedCaps"] .pick,
+[data-labels="condensedCaps"] .slot,[data-labels="condensedCaps"] .amenu,
+[data-labels="condensedCaps"] .tbtn{text-transform:uppercase;
  font-stretch:condensed;font-weight:700;letter-spacing:.03em}
 [data-theme="eg13"] .lcdl{color:var(--readout-text)}
-[data-theme="eg13"] .nbox{border-color:transparent;box-shadow:none;font-weight:700}
-[data-theme="eg13"] .sendname{text-transform:uppercase;font-weight:700}
+[data-theme="eg13"] .nbox{border-color:transparent;box-shadow:none}
+[data-labels="condensedCaps"] .nbox{font-weight:700}
+[data-labels="condensedCaps"] .sendname{text-transform:uppercase;font-weight:700}
 [data-theme="eg13"] .slot{background:var(--readout-background);color:var(--readout-text);border-color:transparent;
  box-shadow:none}
 [data-theme="eg13"] .slot.add,[data-theme="eg13"] .eqempty,[data-theme="eg13"] .pick.dim{background:transparent;

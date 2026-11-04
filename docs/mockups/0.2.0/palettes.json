@@ -7,6 +7,9 @@
       "knobFinish": "flat",
       "placeholder": false,
       "note": "Late-1990s desktop look: light grey chrome, white canvases, crisp dark outlines, primary state colours.",
+      "style": {
+        "labels": "plain"
+      },
       "values": {
         "surface": {
           "window": "#CFCFCF",
@@ -167,6 +170,9 @@
       "knobFinish": "flat",
       "placeholder": false,
       "note": "Modern dark studio look: charcoal panels, lighter raised controls, a cool blue accent, muted kind colours.",
+      "style": {
+        "labels": "plain"
+      },
       "values": {
         "surface": {
           "window": "#222327",
@@ -327,6 +333,9 @@
       "knobFinish": "flat",
       "placeholder": false,
       "note": "Tile-style and typographic: white canvas, square flat colour tiles, one calm bold accent, big light headings.",
+      "style": {
+        "labels": "lowercase"
+      },
       "values": {
         "surface": {
           "window": "#FFFFFF",
@@ -487,6 +496,9 @@
       "knobFinish": "shaded",
       "placeholder": false,
       "note": "Realistic analogue console drawn in code: charcoal panels, grey and navy bands, knurled function-coloured knobs.",
+      "style": {
+        "labels": "caps"
+      },
       "values": {
         "surface": {
           "window": "#141619",
@@ -647,6 +659,9 @@
       "knobFinish": "flat",
       "placeholder": false,
       "note": "SymbioticAudio's own flat blue-and-gold look, from the symbioticaudio.org site palette; not the default theme.",
+      "style": {
+        "labels": "condensedCaps"
+      },
       "values": {
         "surface": {
           "window": "#00ACEC",
@@ -746,7 +761,7 @@
           },
           "label": {
             "size": 11,
-            "weight": "medium"
+            "weight": "bold"
           },
           "title": {
             "size": 15,
@@ -807,6 +822,9 @@
       "knobFinish": "flat",
       "placeholder": false,
       "note": "From the EG13 synth: light grey sections on a mid-grey canvas, black ring knobs, teal and pink chips, lime readouts.",
+      "style": {
+        "labels": "condensedCaps"
+      },
       "values": {
         "surface": {
           "window": "#8C8C89",

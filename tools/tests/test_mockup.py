@@ -23,7 +23,9 @@ NAMES = {"classic-light": "Classic Light", "studio-dark": "Studio Dark", "flat":
 METRIC_GROUPS = ["spacing", "radius", "iconStroke", "type"]
 RELIEF = ["highlight", "shadow", "capTop", "capBottom", "panelTop", "panelBottom"]
 # G1 round 1 (owner, 2026-11-03): Symbiotic's off-state buttons go neutral and its bus bar darker.
-SYMBIOTIC_CHANGES = {"surface.raised", "strip.bus"}
+SYMBIOTIC_CHANGES = {"surface.raised", "strip.bus", "type.label"}
+# Per-theme style tokens (controller ruling R-G1a); G1 round 3 gives Symbiotic EG13's label treatment.
+LABEL_STYLES = {"plain", "lowercase", "caps", "condensedCaps"}
 CLEAR = "#00000000"
 # The clean-room list (plan 7b, Global Constraints).
 BANNED = re.compile(r"\b(logic|apple|midas|soundcraft|steinberg|cubase|microsoft|metro|zune|opcode|svp"
@@ -64,7 +66,9 @@ class Palettes(unittest.TestCase):
             tid = theme["id"]
             with self.subTest(theme=tid):
                 self.assertLessEqual(set(theme), {"id", "name", "appearance", "knobFinish", "placeholder",
-                                                  "note", "values"})
+                                                  "note", "style", "values"})
+                self.assertEqual(list(theme["style"]), ["labels"])
+                self.assertIn(theme["style"]["labels"], LABEL_STYLES)
                 self.assertEqual(theme["name"], NAMES[tid])
                 self.assertIn(theme["appearance"], {"light", "dark"})
                 self.assertIs(theme.get("placeholder", False), False)
@@ -115,7 +119,9 @@ class Palettes(unittest.TestCase):
         self.assertEqual(len(accents), 4)
         self.assertEqual({k: flat[k] for k in tokenlib.flat_values(cands[0])}, tokenlib.flat_values(cands[0]),
                          "candidate A is Flat's provisional default")
+        self.assertEqual(themes[ORDER.index("symbiotic")]["style"], themes[ORDER.index("eg13")]["style"])
         symbiotic = tokenlib.flat_values(themes[ORDER.index("symbiotic")])
+        self.assertEqual(symbiotic["type.label"]["weight"], "bold")
         kept = {k: v for k, v in today["symbiotic"].items() if k not in SYMBIOTIC_CHANGES}
         self.assertEqual({k: v for k, v in symbiotic.items() if k in kept}, kept)
 
@@ -165,6 +171,7 @@ class Palettes(unittest.TestCase):
             defined = set(re.findall(r"(--[A-Za-z0-9-]+)\s*:", body))
             self.assertEqual(used - defined, set(), tid)
         finishes = {t["id"]: t["knobFinish"] for t in palettes["themes"]}
+        labels = {t["id"]: t["style"]["labels"] for t in palettes["themes"]}
         tagged = re.findall(r"<[^>]*\bdata-theme=\"([a-z0-9-]+)\"[^>]*>", page)
         self.assertEqual(set(tagged), set(ORDER))
         for tag in re.findall(r"<[^>]*\bdata-theme=\"[a-z0-9-]+\"[^>]*>", page):
@@ -172,6 +179,7 @@ class Palettes(unittest.TestCase):
             finish = re.search(r'data-knob-finish="([a-z]+)"', tag)
             self.assertIsNotNone(finish, tag)
             self.assertEqual(finish.group(1), finishes[tid], tag)
+            self.assertIn(f'data-labels="{labels[tid]}"', tag)
         for name in mockup.NEW_GROUPS["swatch"]:
             self.assertIn(f"var(--swatch-{name})", rest)
         self.assertEqual(PAGE.read_text(encoding="utf-8"), page,
