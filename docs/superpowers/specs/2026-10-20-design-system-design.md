@@ -78,7 +78,7 @@ Neutral IDs; no vendor names anywhere in code or files: `classic-light`, `studio
 - `brand`: the glyph ID, if one draws this role;
 - `label`: the default accessibility label.
 
-The first catalogue covers what VizDAW uses today (transport, editing, zoom, warnings, media offline), VizDAW's planned SP5–SP7 features (record, monitor, punch, takes, editor modes, notation marks, mixer), and EG13's request list in `HANDOFF.md`. The owner's 12 confirmed glyph roles map to their roles; unconfirmed glyphs are left unmapped until the owner assigns them.
+The first catalogue covers what VizDAW uses today (transport, editing, zoom, warnings, media offline), VizDAW's planned SP5–SP7 features (record, monitor, punch, takes, editor modes, notation marks, mixer), and EG13's request list (kept locally). The owner's 12 confirmed glyph roles map to their roles; unconfirmed glyphs are left unmapped until the owner assigns them.
 
 `brand.logo` falls back to a text wordmark ("SymbioticAudio"), never to another drawing.
 
@@ -127,3 +127,7 @@ Tests/...                        Swift tests; tools/tests/ Python tests
 ## 6. Versioning
 
 Semantic version tags (`0.1.0` first). Apps pin a version. Tags and pushes are made only with the owner's approval.
+
+## 7. Controls (0.2.0)
+
+Version 0.2.0 adds to the schema a theme `name`, `knobFinish` (`flat` or `shaded`), the `style` enums (labels, legend and number families, corners, panel bands, knob skirt, fader cap style, strip tile) and the colour groups `knob`, `fader`, `relief`, `swatch`, `keys`, `readout` and `band`, and it adds the MIT product `SymbioticControls`: the family knob, fader and number box. Their geometry (EG13's request 1: three sizes, cap ratios, a 270° sweep, the arc in the skirt band, the indicator) and interaction (relative drag with ⌥ fine and no jump when ⌥ changes, double-click reset that a motionless click never blocks, arrow keys, VoiceOver adjust, hit frames of at least 24 points, typed entry refused rather than cut past 32 characters, no scroll wheel) are the same in every app. Colours come in through palettes; the finish is a theme token (the relief layer is drawn only for `shaded`, today Console), and where `style.corners` and the `radius` tokens disagree, the radius tokens win.

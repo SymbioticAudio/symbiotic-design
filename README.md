@@ -19,13 +19,14 @@ VizDAW and EG13: design tokens, icons and a Swift package that draws them.
 ## Swift package
 
 Add `https://github.com/SymbioticAudio/symbiotic-design` (pin a version tag),
-macOS 14 or later. Three products:
+macOS 14 or later. Four products:
 
 | Product | Licence | What it gives you |
 |---|---|---|
 | `SymbioticTokens` | MIT | `Theme` with typed groups (`theme.meter.clip.color`, `theme.spacing.m`, `theme.type.body.font`), the themes below, `Theme.all`, the theme-independent `Brand` colours, and the SwiftUI environment value `\.symbioticTheme` |
 | `SymbioticIcons` | MIT | the standard icons as drawing code, `IconRole`, `Icon(_:size:)` (SwiftUI), `NSImage.icon(_:size:theme:)` (template image), `Icons.register(_:)` |
 | `SymbioticBrand` | all rights reserved | the owner's glyphs and logo as drawing code, and `SymbioticBrand.provider` |
+| `SymbioticControls` | MIT | the family's knob, fader and number box (SwiftUI): geometry and interaction shared, colours injected through palettes |
 
 ```swift
 import SymbioticIcons
@@ -147,6 +148,37 @@ and pass `theme:` to `NSImage.icon`. To honour Increase Contrast, use
 `theme.appearance.nsAppearanceName(highContrast: NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast)`
 instead.
 
+## Controls
+
+`SymbioticControls` (since 0.2.0) holds the family's knob, fader and number box.
+Geometry and behaviour are the same in every app; colours come in through
+palettes, built from a theme or by hand with their public initialisers:
+
+```swift
+import SymbioticControls
+import SymbioticTokens
+Knob(value: gain, arcColour: Theme.console.control.gain.color, style: KnobStyle(size: .medium), palette: KnobPalette(theme: .console),
+     relief: Relief(theme: .console), accessibilityLabel: "Gain", accessibilityValue: "0.0 dB", onBegin: touch, onChange: { gain = $0 }, onEnd: release, onReset: { gain = 0.5 })
+```
+
+- **Knob:** three sizes (28, 38 and 48 points), cap and skirt band, a 270° sweep
+  from 7:30 to 4:30, the value arc in the skirt band, outside, or off, an
+  optional inner ring and ticks, a plain, accent or dark cap, and a text or chip
+  label. The finish is a theme token: the relief layer is drawn only when
+  `theme.knobFinish` is `shaded` (Console); flat themes draw none. The skirt
+  (`style.knobSkirt`) and fader cap (`style.capStyle`) styles come from the
+  theme too. Corner radii come from the `radius` tokens, which win over
+  `style.corners`.
+- **Fader:** a well, scale marks and a cap in the caller's colour.
+- **Number box:** click to type; Return commits, Esc cancels. Text is trimmed
+  and refused (never cut) past 32 characters or with control characters; a
+  refusal or a `commit` that returns false keeps the old text.
+- **Interaction:** drag up or down (⌥ for fine; pressing or releasing ⌥
+  mid-drag does not jump), double-click to reset, arrow keys (⇧ for ×10) when
+  focused, and VoiceOver adjust. A click that does not move starts no gesture.
+  Every hit frame is at least 24 × 24 points. There is no scroll-wheel control
+  in 0.2.0.
+
 ## Sources and generated files
 
 | Source | Generated from it |
@@ -172,9 +204,10 @@ Generated Swift is committed; apps never run the generator. CI regenerates
 and Swift tests on Xcode pinned to a Swift 6.2 or later toolchain, and builds
 the `SymbioticTokens` and `SymbioticIcons` targets (`swift build --target`,
 not `--product`, which SwiftPM ignores for automatic library products and
-then builds everything) in a clean scratch folder, failing if any
+then builds everything), and `SymbioticControls`, in a clean scratch folder, failing if any
 `SymbioticBrand` module or object appears, to prove that a fork without
-`SymbioticBrand` builds.
+`SymbioticBrand` builds. A second job builds every product with the
+macos-15 runner's default Xcode (Swift 6.1), the oldest toolchain supported.
 
 - `tokens/contrast.md` lists each text/surface pair declared in
   `tokens.json` against WCAG AA per theme; warnings do not fail the build.
@@ -206,7 +239,7 @@ Automated tests cannot judge looks. Before tagging a release:
 - `icons/standard/` — 107 standard icons (transport, edit, app, audio,
   editor, notation) drawn in the same house style, MIT-licensed; index in
   `icons/standard.json`.
-- `HANDOFF.md` — status and requests between the app projects.
+- Requests between the app projects are kept in a local, unpublished HANDOFF file.
 
 ## Special thanks
 

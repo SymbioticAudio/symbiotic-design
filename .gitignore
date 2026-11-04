@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 .build/
 .swiftpm/
+# Local-only notes between the app projects (owner ruling, 2026-11-03).
+HANDOFF.md

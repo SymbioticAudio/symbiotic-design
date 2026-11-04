@@ -41,6 +41,7 @@ jobs:
           scratch="$(mktemp -d)/build"
           swift build --package-path . --scratch-path "$scratch" --target SymbioticTokens
           swift build --package-path . --scratch-path "$scratch" --target SymbioticIcons
+          swift build --package-path . --scratch-path "$scratch" --target SymbioticControls
           # --target builds only the named target and its dependencies; fail if Brand was built anyway.
           brand="$(find "$scratch" \( -name 'SymbioticBrand*.o' -o -name 'SymbioticBrand*.swiftmodule' \))"
           if [ -n "$brand" ]; then
@@ -48,3 +49,16 @@ jobs:
             echo "$brand" >&2
             exit 1
           fi
+
+  # The oldest toolchain apps may build this package with (pre-flight I5): the runner's
+  # default Xcode on macos-15 (Swift 6.1), all products, no xcode-select.
+  swift61:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: swift --version
+
+      - name: Build every product
+        run: swift build --package-path .

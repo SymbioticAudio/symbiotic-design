@@ -12,13 +12,16 @@ let package = Package(
         .library(name: "SymbioticTokens", targets: ["SymbioticTokens"]),
         .library(name: "SymbioticIcons", targets: ["SymbioticIcons"]),
         .library(name: "SymbioticBrand", targets: ["SymbioticBrand"]),
+        .library(name: "SymbioticControls", targets: ["SymbioticControls"]),
     ],
     targets: [
         .target(name: "SymbioticTokens"),
         .target(name: "SymbioticIcons", dependencies: ["SymbioticTokens"]),
         .target(name: "SymbioticBrand", dependencies: ["SymbioticIcons"]),
+        .target(name: "SymbioticControls", dependencies: ["SymbioticTokens"]),
         .testTarget(name: "SymbioticTokensTests", dependencies: ["SymbioticTokens"]),
         .testTarget(name: "SymbioticIconsTests", dependencies: ["SymbioticIcons", "SymbioticTokens"], exclude: ["References"]),
         .testTarget(name: "SymbioticBrandTests", dependencies: ["SymbioticBrand", "SymbioticIcons", "SymbioticTokens"], exclude: ["References"]),
+        .testTarget(name: "SymbioticControlsTests", dependencies: ["SymbioticControls", "SymbioticTokens"]),
     ]
 )
