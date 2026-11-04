@@ -53,6 +53,9 @@ public struct Knob: View {
     public var onReset: (() -> Void)?
 
     private var gesture = State(initialValue: ControlGestureModel())
+    /// True while the drag gesture is live; SwiftUI resets it on end and on cancel.
+    private var dragActive = GestureState(initialValue: false)
+    @Environment(\.controlActiveState) private var activeState
     @FocusState private var focused: Bool
     @Environment(\.isEnabled) private var isEnabled
 
@@ -101,6 +104,9 @@ public struct Knob: View {
             if let label { labelView(label) }
         }
         .opacity(isEnabled ? 1 : 0.45)
+        .onChange(of: dragActive.wrappedValue) { _, active in if !active { cancelDrag() } }
+        .onChange(of: activeState) { _, state in if state != .key { cancelDrag() } }
+        .onDisappear { cancelDrag() }
         .focusable()
         .focused($focused)
         .focusEffectDisabled()
@@ -128,6 +134,7 @@ public struct Knob: View {
 
     private var dragGesture: some Gesture {
         DragGesture(minimumDistance: 2)
+            .updating(dragActive) { _, active, _ in active = true }
             .onChanged { g in
                 var m = gesture.wrappedValue
                 m.actions = actions
@@ -140,6 +147,15 @@ public struct Knob: View {
                 m.ended()
                 gesture.wrappedValue = m
             }
+    }
+
+    /// Ends a drag SwiftUI cancelled without `onEnded` (review M3); a no-op otherwise.
+    private func cancelDrag() {
+        guard gesture.wrappedValue.isDragging else { return }
+        var m = gesture.wrappedValue
+        m.actions = actions
+        m.cancelled()
+        gesture.wrappedValue = m
     }
 
     private func nudge(by delta: Double) {
@@ -157,7 +173,7 @@ public struct Knob: View {
         case .chip:
             shown.foregroundStyle(palette.chipText)
                 .padding(.horizontal, 3)
-                .background(RoundedRectangle(cornerRadius: 2).fill(chipFill ?? arcColour))
+                .background(RoundedRectangle(cornerRadius: palette.chipRadius).fill(chipFill ?? arcColour))
         }
     }
 }

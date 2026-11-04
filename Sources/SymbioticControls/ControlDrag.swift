@@ -88,6 +88,10 @@ struct ControlGestureModel {
         actions.onEnd()
     }
 
+    /// The gesture was cancelled or its view went away mid-drag (SwiftUI then never calls
+    /// `onEnded`): ends a drag under way, once, so a host's touch is always released.
+    mutating func cancelled() { ended() }
+
     mutating func doubleTapped() {
         guard tracker == nil else { return }
         if let e = lastEnd, now() - e < Self.settle { return }

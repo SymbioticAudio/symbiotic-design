@@ -24,6 +24,15 @@ import SymbioticTokens
         #expect(NumberBoxPalette(theme: .flat).cornerRadius == Theme.flat.radius.s)
     }
 
+    @Test func cornerRadiiComeFromTheRadiusTokens() {
+        // Review M5: Flat's square corners draw square chips and wells too.
+        #expect(KnobPalette(theme: .flat).chipRadius == 0 && FaderPalette(theme: .flat).wellRadius == 0)
+        for t in Theme.all {
+            #expect(KnobPalette(theme: t).chipRadius == t.radius.s, "\(t.id)")
+            #expect(FaderPalette(theme: t).wellRadius == t.radius.s, "\(t.id)")
+        }
+    }
+
     @Test func reliefIsNoneOutsideConsole() {
         for t in Theme.all {
             #expect(Relief(theme: t).isNone == (t.knobFinish == .flat && t.id != "console"), "\(t.id)")

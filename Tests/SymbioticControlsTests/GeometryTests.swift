@@ -84,6 +84,23 @@ import Testing
         #expect(abs(t.value(translation: -90, fine: false) - (further + 0.1)) < 1e-9)
     }
 
+    @Test func aCancelledDragStillEndsOnce() {
+        // Review M3: a gesture cancelled mid-drag (view gone, window not key) must end the touch.
+        final class Log { var begins = 0, ends = 0 }
+        let log = Log()
+        var m = ControlGestureModel(now: { 0 })
+        m.actions = ControlGestureModel.Actions(
+            start: { 0.5 }, onBegin: { log.begins += 1 }, onChange: { _ in }, onEnd: { log.ends += 1 }, onReset: nil)
+        m.cancelled()
+        #expect(log.ends == 0)
+        m.changed(translation: -10, fine: false)
+        m.cancelled()
+        #expect(log.begins == 1 && log.ends == 1 && !m.isDragging)
+        m.ended()
+        m.cancelled()
+        #expect(log.ends == 1)
+    }
+
     @Test func aClickWithoutMovementSendsNoGesture() {
         final class Log { var begins = 0, changes = 0, ends = 0, resets = 0 }
         let log = Log()

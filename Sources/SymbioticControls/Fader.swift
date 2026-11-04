@@ -34,6 +34,9 @@ public struct Fader: View {
     public var onReset: (() -> Void)?
 
     private var gesture = State(initialValue: ControlGestureModel())
+    /// True while the drag gesture is live; SwiftUI resets it on end and on cancel.
+    private var dragActive = GestureState(initialValue: false)
+    @Environment(\.controlActiveState) private var activeState
     @FocusState private var focused: Bool
     @Environment(\.isEnabled) private var isEnabled
 
@@ -96,6 +99,9 @@ public struct Fader: View {
                 })
         }
         .opacity(isEnabled ? 1 : 0.45)
+        .onChange(of: dragActive.wrappedValue) { _, active in if !active { cancelDrag() } }
+        .onChange(of: activeState) { _, state in if state != .key { cancelDrag() } }
+        .onDisappear { cancelDrag() }
         .focusable()
         .focused($focused)
         .focusEffectDisabled()
@@ -123,6 +129,7 @@ public struct Fader: View {
 
     private func dragGesture(travel: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 2)
+            .updating(dragActive) { _, active, _ in active = true }
             .onChanged { g in
                 var m = gesture.wrappedValue
                 m.travel = max(travel, 1)
@@ -136,6 +143,15 @@ public struct Fader: View {
                 m.ended()
                 gesture.wrappedValue = m
             }
+    }
+
+    /// Ends a drag SwiftUI cancelled without `onEnded` (review M3); a no-op otherwise.
+    private func cancelDrag() {
+        guard gesture.wrappedValue.isDragging else { return }
+        var m = gesture.wrappedValue
+        m.actions = actions
+        m.cancelled()
+        gesture.wrappedValue = m
     }
 
     private func nudge(by delta: Double) {
@@ -167,7 +183,7 @@ struct FaderDrawing: Sendable {
         let shaded = !relief.isNone
         // Well.
         let well = CGRect(x: cx - 2, y: capSize.height / 2 - 2, width: 4, height: throwLength + 4)
-        ctx.fill(Path(roundedRect: well, cornerRadius: 2), with: .color(palette.well))
+        ctx.fill(Path(roundedRect: well, cornerRadius: palette.wellRadius), with: .color(palette.well))
         // Scale ticks either side of the well.
         for m in marks {
             let y = y(m)

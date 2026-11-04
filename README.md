@@ -175,7 +175,11 @@ Knob(value: gain, arcColour: Theme.console.control.gain.color, style: KnobStyle(
   refusal or a `commit` that returns false keeps the old text.
 - **Interaction:** drag up or down (⌥ for fine; pressing or releasing ⌥
   mid-drag does not jump), double-click to reset, arrow keys (⇧ for ×10) when
-  focused, and VoiceOver adjust. A click that does not move starts no gesture.
+  focused, and VoiceOver adjust. A press that moves 2 points or more is a drag;
+  one that moves less starts no gesture. A double-click resets, except within
+  0.25 s of a drag's release (that click counts as part of the drag). A drag
+  that SwiftUI cancels (the view goes away, the window stops being key) still
+  sends its end, once.
   Every hit frame is at least 24 × 24 points. There is no scroll-wheel control
   in 0.2.0.
 

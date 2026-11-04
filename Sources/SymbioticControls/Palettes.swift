@@ -23,12 +23,15 @@ public struct KnobPalette: Sendable {
     /// From `theme.style.labels`.
     public var labels: ThemeStyle.Labels
     public var labelFont: Font
+    /// The label chip's corner radius, from `theme.radius.s` (the radius tokens win over `style.corners`).
+    public var chipRadius: CGFloat
 
     public init(
         skirt: Color, plainCap: Color, darkCap: Color, track: Color, tick: Color,
         indicator: Color, indicatorOnDark: Color, label: Color, chipText: Color, focus: Color,
         finish: KnobFinish = .flat, skirtStyle: ThemeStyle.KnobSkirt = .plain,
-        labels: ThemeStyle.Labels = .caps, labelFont: Font = .system(size: 10, weight: .bold)
+        labels: ThemeStyle.Labels = .caps, labelFont: Font = .system(size: 10, weight: .bold),
+        chipRadius: CGFloat = 2
     ) {
         self.skirt = skirt
         self.plainCap = plainCap
@@ -44,6 +47,7 @@ public struct KnobPalette: Sendable {
         self.skirtStyle = skirtStyle
         self.labels = labels
         self.labelFont = labelFont
+        self.chipRadius = chipRadius
     }
 
     public init(theme: Theme) {
@@ -53,7 +57,7 @@ public struct KnobPalette: Sendable {
             indicatorOnDark: theme.text.inverse.color, label: theme.text.secondary.color,
             chipText: theme.accent.onAccent.color, focus: theme.surface.focusRing.color,
             finish: theme.knobFinish, skirtStyle: theme.style.knobSkirt, labels: theme.style.labels,
-            labelFont: themedLabelFont(theme))
+            labelFont: themedLabelFont(theme), chipRadius: theme.radius.s)
     }
 }
 
@@ -68,11 +72,13 @@ public struct FaderPalette: Sendable {
     public var capStyle: ThemeStyle.CapStyle
     /// From `theme.radius.s` (the radius tokens win over `style.corners`, A2 ruling M2).
     public var capRadius: CGFloat
+    /// The well's corner radius, from `theme.radius.s` (so square themes draw a square well).
+    public var wellRadius: CGFloat
     public var scaleFont: Font
 
     public init(
         well: Color, scale: Color, capLine: Color, focus: Color = .accentColor, capStyle: ThemeStyle.CapStyle = .outlined,
-        capRadius: CGFloat = 3, scaleFont: Font = .system(size: 9)
+        capRadius: CGFloat = 3, wellRadius: CGFloat = 2, scaleFont: Font = .system(size: 9)
     ) {
         self.well = well
         self.scale = scale
@@ -80,13 +86,14 @@ public struct FaderPalette: Sendable {
         self.focus = focus
         self.capStyle = capStyle
         self.capRadius = capRadius
+        self.wellRadius = wellRadius
         self.scaleFont = scaleFont
     }
 
     public init(theme: Theme) {
         self.init(
             well: theme.fader.well.color, scale: theme.fader.scale.color, capLine: theme.fader.capLine.color,
-            focus: theme.surface.focusRing.color, capStyle: theme.style.capStyle, capRadius: theme.radius.s,
+            focus: theme.surface.focusRing.color, capStyle: theme.style.capStyle, capRadius: theme.radius.s, wellRadius: theme.radius.s,
             scaleFont: themedNumberFont(theme, size: max(theme.type.caption.size - 1, 8)))
     }
 }
