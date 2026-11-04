@@ -12,6 +12,10 @@ import tokenlib  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PALETTES = ROOT / "docs" / "mockups" / "0.2.0" / "palettes.json"
 PAGE = ROOT / "docs" / "mockups" / "0.2.0" / "themes.html"
+ACCENTS_PAGE = ROOT / "docs" / "mockups" / "0.2.0" / "flat-accents.html"
+# G1 round 2 (owner, 2026-11-03): four calmer Flat accents; A is the provisional default.
+CANDIDATES = [("a", "Cobalt"), ("b", "Teal"), ("c", "Emerald"), ("d", "Steel")]
+CAND = re.compile(r'\[data-theme="flat"\]\[data-accent="([a-z])"\]\s*\{([^{}]*)\}')
 
 ORDER = ["classic-light", "studio-dark", "flat", "console", "symbiotic", "eg13"]
 NAMES = {"classic-light": "Classic Light", "studio-dark": "Studio Dark", "flat": "Flat",
@@ -39,7 +43,8 @@ def load_all():
 class Palettes(unittest.TestCase):
     def test_every_theme_has_every_token(self):
         tokens, palettes = load_all()
-        self.assertEqual(list(palettes), ["themes"])
+        self.assertEqual(list(palettes), ["themes", "candidates"])
+        self.assertEqual(list(palettes["candidates"]), ["flat"])
         themes = palettes["themes"]
         self.assertEqual([t["id"] for t in themes], ORDER)
         kinds = {f"{g}.{n}": spec["kind"] for g, spec in tokens["tokens"].items() for n in spec["items"]}
@@ -95,6 +100,21 @@ class Palettes(unittest.TestCase):
                                      "only Console has section bands")
         console = tokenlib.flat_values(themes[ORDER.index("console")])
         self.assertTrue(all(console[f"relief.{n}"] != CLEAR for n in RELIEF), "Console's relief is real")
+        flat = tokenlib.flat_values(themes[ORDER.index("flat")])
+        cands = palettes["candidates"]["flat"]
+        self.assertEqual([(c["id"], c["name"]) for c in cands], CANDIDATES)
+        accents = set()
+        for c in cands:
+            over = tokenlib.flat_values(c)
+            self.assertLessEqual(set(over), set(flat), c["id"])
+            for token, value in over.items():
+                self.assertRegex(value, r"\A#[0-9A-F]{6}([0-9A-F]{2})?\Z", token)
+            accents.add(over["accent.accent"])
+            ratio = tokenlib.contrast_ratio((1.0, 1.0, 1.0, 1.0), tokenlib.rgba(over["accent.accent"]))
+            self.assertGreaterEqual(ratio, 4.5, f"white text on candidate {c['id']}")
+        self.assertEqual(len(accents), 4)
+        self.assertEqual({k: flat[k] for k in tokenlib.flat_values(cands[0])}, tokenlib.flat_values(cands[0]),
+                         "candidate A is Flat's provisional default")
         symbiotic = tokenlib.flat_values(themes[ORDER.index("symbiotic")])
         kept = {k: v for k, v in today["symbiotic"].items() if k not in SYMBIOTIC_CHANGES}
         self.assertEqual({k: v for k, v in symbiotic.items() if k in kept}, kept)
@@ -113,9 +133,26 @@ class Palettes(unittest.TestCase):
     def test_the_page_uses_only_theme_variables(self):
         _, palettes = load_all()
         page = mockup.render(palettes)
+        accents = mockup.render_accents(palettes)
+        for name, text, ids in [("themes", page, ORDER), ("flat-accents", accents, ["flat"])]:
+            with self.subTest(page=name):
+                self.assertEqual(sorted(tid for tid, _ in BLOCK.findall(text)), sorted(ids))
+                self.assertEqual([cid for cid, _ in CAND.findall(text)], [c for c, _ in CANDIDATES])
+                for cid, _ in CANDIDATES:
+                    self.assertIn(f'data-accent="{cid}"', text)
+                bare = CAND.sub("", BLOCK.sub("", text))
+                self.assertIsNone(HEXLIKE.search(bare))
+                self.assertIsNone(FUNCTIONS.search(bare))
+                self.assertIsNone(BANNED.search(text))
+                used = set(re.findall(r"var\((--[A-Za-z0-9-]+)", bare))
+                for tid, body in BLOCK.findall(text):
+                    self.assertEqual(used - set(re.findall(r"(--[A-Za-z0-9-]+)\s*:", body)), set(), tid)
+        self.assertEqual(ACCENTS_PAGE.read_text(encoding="utf-8"), accents,
+                         "run python3 tools/mockup.py docs/mockups/0.2.0/palettes.json "
+                         "docs/mockups/0.2.0/themes.html docs/mockups/0.2.0/flat-accents.html")
         blocks = BLOCK.findall(page)
         self.assertEqual(sorted(tid for tid, _ in blocks), sorted(ORDER))
-        rest = BLOCK.sub("", page)
+        rest = CAND.sub("", BLOCK.sub("", page))
         self.assertIsNone(HEXLIKE.search(rest), HEXLIKE.search(rest) and HEXLIKE.search(rest).group())
         self.assertIsNone(FUNCTIONS.search(rest), FUNCTIONS.search(rest) and FUNCTIONS.search(rest).group())
         self.assertIsNone(BANNED.search(page), BANNED.search(page) and BANNED.search(page).group())

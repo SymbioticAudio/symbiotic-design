@@ -326,7 +326,7 @@
       "appearance": "light",
       "knobFinish": "flat",
       "placeholder": false,
-      "note": "Tile-style and typographic: white canvas, square flat colour tiles, one strong magenta accent, big light headings.",
+      "note": "Tile-style and typographic: white canvas, square flat colour tiles, one calm bold accent, big light headings.",
       "values": {
         "surface": {
           "window": "#FFFFFF",
@@ -334,8 +334,8 @@
           "raised": "#E2E2E2",
           "inset": "#FFFFFF",
           "separator": "#D4D4D4",
-          "selection": "#C2006E",
-          "focusRing": "#C2006E"
+          "selection": "#2F5FC4",
+          "focusRing": "#2F5FC4"
         },
         "text": {
           "primary": "#000000",
@@ -344,7 +344,7 @@
           "inverse": "#FFFFFF"
         },
         "accent": {
-          "accent": "#C2006E",
+          "accent": "#2F5FC4",
           "onAccent": "#FFFFFF"
         },
         "state": {
@@ -365,7 +365,7 @@
         },
         "graph": {
           "line": "#1A1A1A",
-          "fill": "#C2006E2E",
+          "fill": "#2F5FC429",
           "grid": "#00000021",
           "handle": "#000000",
           "handleSelected": "#000000"
@@ -386,7 +386,7 @@
           "instrument": "#2A8436",
           "auxReturn": "#7B3FC9",
           "bus": "#C24E00",
-          "master": "#C2006E"
+          "master": "#3D3D3D"
         },
         "brand": {
           "gold": "#EFC031",
@@ -960,5 +960,73 @@
         }
       }
     }
-  ]
+  ],
+  "candidates": {
+    "flat": [
+      {
+        "id": "a",
+        "name": "Cobalt",
+        "values": {
+          "surface": {
+            "selection": "#2F5FC4",
+            "focusRing": "#2F5FC4"
+          },
+          "accent": {
+            "accent": "#2F5FC4"
+          },
+          "graph": {
+            "fill": "#2F5FC429"
+          }
+        }
+      },
+      {
+        "id": "b",
+        "name": "Teal",
+        "values": {
+          "surface": {
+            "selection": "#00747E",
+            "focusRing": "#00747E"
+          },
+          "accent": {
+            "accent": "#00747E"
+          },
+          "graph": {
+            "fill": "#00747E29"
+          }
+        }
+      },
+      {
+        "id": "c",
+        "name": "Emerald",
+        "values": {
+          "surface": {
+            "selection": "#1B7A43",
+            "focusRing": "#1B7A43"
+          },
+          "accent": {
+            "accent": "#1B7A43"
+          },
+          "graph": {
+            "fill": "#1B7A4329"
+          }
+        }
+      },
+      {
+        "id": "d",
+        "name": "Steel",
+        "values": {
+          "surface": {
+            "selection": "#4A6785",
+            "focusRing": "#4A6785"
+          },
+          "accent": {
+            "accent": "#4A6785"
+          },
+          "graph": {
+            "fill": "#4A678529"
+          }
+        }
+      }
+    ]
+  }
 }
