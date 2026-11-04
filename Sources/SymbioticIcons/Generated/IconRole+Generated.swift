@@ -8,6 +8,7 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
     case transportPause = "transport.pause"
     case transportStop = "transport.stop"
     case transportRecord = "transport.record"
+    case transportRecording = "transport.recording"
     case transportReturnToZero = "transport.return-to-zero"
     case transportGoToEnd = "transport.go-to-end"
     case transportRewind = "transport.rewind"
@@ -73,6 +74,7 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
     case statusWarning = "status.warning"
     case statusProblem = "status.problem"
     case statusFault = "status.fault"
+    case statusFaultIndicator = "status.fault-indicator"
     case statusAudioMuted = "status.audio-muted"
     case statusDiskSlow = "status.disk-slow"
     case mediaOffline = "media.offline"
@@ -147,6 +149,7 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
         case .transportPause: return "Pause"
         case .transportStop: return "Stop"
         case .transportRecord: return "Record"
+        case .transportRecording: return "Recording"
         case .transportReturnToZero: return "Return to zero"
         case .transportGoToEnd: return "Go to end"
         case .transportRewind: return "Rewind"
@@ -212,6 +215,7 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
         case .statusWarning: return "Warning"
         case .statusProblem: return "Problem"
         case .statusFault: return "Faults"
+        case .statusFaultIndicator: return "Fault indicator"
         case .statusAudioMuted: return "Audio muted"
         case .statusDiskSlow: return "Disk too slow"
         case .mediaOffline: return "Media offline"
@@ -288,6 +292,7 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
         case .transportPause: return .pause
         case .transportStop: return .stop
         case .transportRecord: return .record
+        case .transportRecording: return .record
         case .transportReturnToZero: return .returnToZero
         case .transportGoToEnd: return .goToEnd
         case .transportRewind: return .rewind
@@ -353,6 +358,7 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
         case .statusWarning: return .warning
         case .statusProblem: return .alertCircle
         case .statusFault: return .statusDot
+        case .statusFaultIndicator: return .statusDot
         case .statusAudioMuted: return .speakerOff
         case .statusDiskSlow: return .driveWarning
         case .mediaOffline: return .fileMissing
@@ -418,6 +424,150 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
         case .settingsAppearance: return .appearance
         case .statusInfo: return .info
         case .mixerEq: return .eq
+        case .brandLogo: return nil
+        }
+    }
+
+    /// The angular (MIT) icon for this role, drawn when a caller asks for `IconSet.angular`;
+    /// nil where the set has none (the role then draws as `IconSet.standard`).
+    public var angular: AngularIcon? {
+        switch self {
+        case .transportPlay: return .play
+        case .transportPause: return nil
+        case .transportStop: return .stop
+        case .transportRecord: return .record
+        case .transportRecording: return .recording
+        case .transportReturnToZero: return nil
+        case .transportGoToEnd: return nil
+        case .transportRewind: return nil
+        case .transportFastForward: return nil
+        case .transportPreviousMarker: return nil
+        case .transportNextMarker: return nil
+        case .transportPunchIn: return nil
+        case .transportPunchOut: return nil
+        case .transportMetronome: return nil
+        case .transportCountIn: return nil
+        case .transportPreRoll: return nil
+        case .modeLoop: return nil
+        case .modeSnap: return nil
+        case .recordArm: return .armed
+        case .recordTakes: return nil
+        case .recordKeepTake: return nil
+        case .recordDiscardTake: return nil
+        case .monitorInput: return nil
+        case .monitorHeadphones: return nil
+        case .monitorPhonesLeft: return nil
+        case .monitorPhonesRight: return nil
+        case .inputAudio: return .audio
+        case .editorArrangement: return nil
+        case .editorPianoRoll: return .pianoRoll
+        case .editorList: return nil
+        case .editorStripChart: return nil
+        case .editorDrumGrid: return nil
+        case .editorNotation: return nil
+        case .editorNotationAlternate: return nil
+        case .editorEnvelope: return nil
+        case .toolArrow: return nil
+        case .toolPencil: return nil
+        case .toolEraser: return nil
+        case .toolScissors: return nil
+        case .notationFermata: return nil
+        case .notationNatural: return nil
+        case .notationRepeat: return nil
+        case .editUndo: return nil
+        case .editRedo: return nil
+        case .editCut: return nil
+        case .editCopy: return nil
+        case .editPaste: return nil
+        case .editDelete: return nil
+        case .editAdd: return nil
+        case .editRemove: return .remove
+        case .editRemoveItem: return nil
+        case .editClose: return nil
+        case .editConfirm: return nil
+        case .editRandom: return nil
+        case .viewZoomIn: return .zoomIn
+        case .viewZoomOut: return .zoomOut
+        case .viewSearch: return nil
+        case .viewTallerRows: return nil
+        case .viewShorterRows: return nil
+        case .viewVisible: return nil
+        case .viewHidden: return nil
+        case .viewMenu: return nil
+        case .viewMore: return nil
+        case .navUp: return nil
+        case .navDown: return nil
+        case .navBack: return nil
+        case .navForward: return nil
+        case .statusWarning: return nil
+        case .statusProblem: return nil
+        case .statusFault: return .fault
+        case .statusFaultIndicator: return .faultIndicator
+        case .statusAudioMuted: return nil
+        case .statusDiskSlow: return nil
+        case .mediaOffline: return nil
+        case .mediaRelink: return nil
+        case .mediaPool: return nil
+        case .audioNormalize: return nil
+        case .audioFadeIn: return nil
+        case .audioFadeOut: return nil
+        case .audioMono: return nil
+        case .audioStereo: return nil
+        case .fileOpen: return nil
+        case .fileSave: return nil
+        case .fileImport: return nil
+        case .fileExport: return nil
+        case .fileBounce: return nil
+        case .mixerSolo: return nil
+        case .mixerMute: return nil
+        case .mixerBypass: return nil
+        case .mixerPower: return nil
+        case .routingSend: return nil
+        case .routingAddRoute: return nil
+        case .routingRemoveRoute: return nil
+        case .routingVia: return nil
+        case .laneInputFx: return nil
+        case .voicePoly: return nil
+        case .voiceMono: return nil
+        case .voiceLegato: return nil
+        case .slotSource: return nil
+        case .slotFilter: return nil
+        case .slotShaper: return nil
+        case .slotFx: return nil
+        case .slotModulation: return nil
+        case .controlTempoSync: return nil
+        case .controlMidiLearn: return nil
+        case .controlLock: return nil
+        case .controlUnlock: return nil
+        case .controlLink: return nil
+        case .controlUnlink: return nil
+        case .presetSave: return nil
+        case .presetBrowse: return nil
+        case .presetPrevious: return nil
+        case .presetNext: return nil
+        case .presetInit: return nil
+        case .partA: return nil
+        case .partB: return nil
+        case .partSingle: return nil
+        case .partLayer: return nil
+        case .partSplit: return nil
+        case .partMulti: return nil
+        case .appSettings: return nil
+        case .appAbout: return nil
+        case .viewLeftPane: return nil
+        case .viewBottomPane: return nil
+        case .viewRightPane: return nil
+        case .viewMixer: return nil
+        case .viewSplit: return nil
+        case .viewEmpty: return nil
+        case .viewExpand: return nil
+        case .viewCollapse: return nil
+        case .settingsKeys: return .settingsKeys
+        case .settingsAudio: return .settingsAudio
+        case .settingsSurfaces: return nil
+        case .settingsAppearance: return nil
+        case .statusInfo: return nil
+        case .mixerEq: return nil
         case .brandLogo: return nil
         }
     }

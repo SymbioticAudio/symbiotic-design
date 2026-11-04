@@ -54,6 +54,20 @@ import SymbioticTokens
         #expect(wrong < Self.wrongPixelLimit, "\(name): \(wrong) pixels differ by more than \(Self.pixelThreshold)")
     }
 
+    /// 0.2.1: every angular icon matches its render in References/angular/, which
+    /// also proves the `recording` cutout (Chrome fills it with the non-zero rule too).
+    @Test(arguments: AngularIcon.allCases.map(\.rawValue))
+    func matchesAngularReference(name: String) throws {
+        let icon = try #require(AngularIcon(rawValue: name))
+        let stroke = Theme.classicLight.iconStroke.width(forSize: CGFloat(Self.size))
+        let ours = IconBitmap.alpha(of: icon.drawing, size: Self.size, strokeWidth: stroke)
+        let reference = try Self.reference("angular/\(name)")
+        let diff = IconBitmap.meanDifference(ours, reference)
+        let wrong = IconBitmap.pixelsDiffering(ours, reference, by: Self.pixelThreshold)
+        #expect(diff < Self.tolerance, "\(name): mean difference \(diff)")
+        #expect(wrong < Self.wrongPixelLimit, "\(name): \(wrong) pixels differ by more than \(Self.pixelThreshold)")
+    }
+
     @Test func aDifferentIconDoesNotMatch() throws {
         let ours = Self.ours(.play)
         #expect(IconBitmap.meanDifference(ours, try Self.reference("stop")) > Self.tolerance)

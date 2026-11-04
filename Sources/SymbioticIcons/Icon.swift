@@ -7,22 +7,26 @@ import SymbioticTokens
 public struct Icon: View {
     private let role: IconRole
     private let size: CGFloat
+    private let set: IconSet
     private let resolver: IconResolver?
     @Environment(\.symbioticTheme) private var theme
 
-    public init(_ role: IconRole, size: CGFloat = 16) {
-        self.init(role, size: size, resolver: nil)
+    /// `set` picks the icon set for this call (since 0.2.1); `.standard`, the
+    /// default, is the brand glyph if registered, else the standard icon.
+    public init(_ role: IconRole, size: CGFloat = 16, set: IconSet = .standard) {
+        self.init(role, size: size, set: set, resolver: nil)
     }
 
     /// Uses `resolver` instead of the registered provider (previews and tests).
-    public init(_ role: IconRole, size: CGFloat = 16, resolver: IconResolver?) {
+    public init(_ role: IconRole, size: CGFloat = 16, set: IconSet = .standard, resolver: IconResolver?) {
         self.role = role
         self.size = size
+        self.set = set
         self.resolver = resolver
     }
 
     public var body: some View {
-        switch (resolver ?? Icons.resolver).resolve(role) {
+        switch (resolver ?? Icons.resolver).resolve(role, set: set) {
         case .drawing(let drawing):
             let stroke = theme.iconStroke.width(forSize: size)
             Canvas { context, canvasSize in

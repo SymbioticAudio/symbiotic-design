@@ -6,8 +6,8 @@ def svg(n,size,title=False):
     s=s.replace('width="24" height="24"',f'width="{size}" height="{size}" aria-hidden="true" focusable="false"')
     s=s.replace(' xmlns="http://www.w3.org/2000/svg"','')
     return re.sub(r'\n\s*','',s)
-def std_svg(name,size):
-    s=open(f'{D}/standard/{name}.svg').read().strip()
+def std_svg(name,size,folder='standard'):
+    s=open(f'{D}/{folder}/{name}.svg').read().strip()
     s=s.replace('width="24" height="24"',f'width="{size}" height="{size}" aria-hidden="true" focusable="false"')
     s=s.replace(' xmlns="http://www.w3.org/2000/svg"','')
     return re.sub(r'\n\s*','',s)
@@ -36,6 +36,18 @@ def std_strip(size,theme):
     items=''.join(f'<span class="s" title="{g["id"]}">{std_svg(g["id"],size)}</span>' for g in std)
     return f'<div class="strip {theme}"><span class="sz">{size}px<br>{theme}</span><div class="row">{items}</div></div>'
 std_strips=''.join(std_strip(s,t) for t in ('light','dark') for s in (16,24,32))
+ang=json.load(open(f'{D}/angular.json'))
+ang_cards=[]
+for g in ang:
+    ang_cards.append(f'''<article class="card">
+  <div class="tiles"><div class="tile light">{std_svg(g['id'],96,'angular')}</div><div class="tile dark">{std_svg(g['id'],96,'angular')}</div></div>
+  <div class="meta"><div class="id">{g['id']} <span class="pos">{g['category']}</span></div>
+  <p class="desc">{html.escape(g['description'])}</p></div>
+</article>''')
+def ang_strip(size,theme):
+    items=''.join(f'<span class="s" title="{g["id"]}">{std_svg(g["id"],size,"angular")}</span>' for g in ang)
+    return f'<div class="strip {theme}"><span class="sz">{size}px<br>{theme}</span><div class="row">{items}</div></div>'
+ang_strips=''.join(ang_strip(s,t) for t in ('light','dark') for s in (16,24,32))
 page=f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Glyph Contact Sheet</title>
@@ -68,7 +80,7 @@ footer{{max-width:1280px;margin:32px auto;padding:0 16px;color:var(--muted);font
 <header><h1>Glyph contact sheet</h1>
 <p class="note">41 monoline glyphs &middot; 24&times;24 viewBox &middot; stroke-width 1.2 &middot; butt caps, miter joins &middot; drawn in currentColor.</p>
 <p class="note">Glyph artwork &copy; the owner. All rights reserved. Not covered by any open-source licence of the apps that use it.</p>
-<p class="note">The standard icons further down are a separate, MIT-licensed set (icons/standard/).</p></header>
+<p class="note">The standard and angular icons further down are separate, MIT-licensed sets (icons/standard/, icons/angular/).</p></header>
 <main>
 <h2>Glyphs (96&nbsp;px, light and dark)</h2>
 <div class="grid">
@@ -86,6 +98,16 @@ footer{{max-width:1280px;margin:32px auto;padding:0 16px;color:var(--muted);font
 </div>
 <h2>Standard icons, small-size legibility (16 / 24 / 32&nbsp;px)</h2>
 {std_strips}
+</section>
+<section id="angular">
+<h2>Angular icons (MIT)</h2>
+<p class="note">{len(ang)} filled-style icons (icons/angular/), chosen per call with IconSet.angular &middot; miter joins, butt caps, square corners &middot; MIT, see LICENSE. A role without one draws its standard icon or brand glyph.</p>
+<h2>Angular icons (96&nbsp;px, light and dark)</h2>
+<div class="grid">
+{''.join(ang_cards)}
+</div>
+<h2>Angular icons, small-size legibility (16 / 24 / 32&nbsp;px)</h2>
+{ang_strips}
 </section>
 <footer>Suggested roles are guesses from the shapes alone, not decisions. Glyph numbers follow the source sheet row by row, left to right.</footer>
 </body></html>

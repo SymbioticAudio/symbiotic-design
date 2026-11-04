@@ -2,7 +2,8 @@
 """Validate the design sources and write every generated file.
 
 Usage: python3 tools/generate.py
-Writes tokens/contrast.md, icons/coverage.md and Sources/*/Generated/, and
+Writes tokens/contrast.md, icons/coverage.md and Sources/*/Generated/ (the
+standard and angular icon sets, roles and brand glyphs), and
 restamps the ASSETS-LICENSE notice at the top of hand-written Swift under
 Sources/SymbioticBrand/ and Tests/SymbioticBrandTests/ (any depth).
 Exit status 1 (and nothing written) if a source is invalid. If a role's
@@ -54,21 +55,29 @@ def parse_dir(folder, names):
     return [(n, svgsubset.parse_svg_file(folder / f"{n}.svg")) for n in names]
 
 
+def indexed_names(set_name):
+    """The icon names of icons/<set>.json, which must match icons/<set>/*.svg."""
+    names = [e["id"] for e in rolelib.load_json(ROOT / "icons" / f"{set_name}.json")]
+    on_disk = sorted(p.stem for p in (ROOT / "icons" / set_name).glob("*.svg"))
+    if sorted(names) != on_disk:
+        raise svgsubset.SvgError(f"icons/{set_name}.json and icons/{set_name}/*.svg list different icons: "
+                                 f"{sorted(set(names) ^ set(on_disk))}")
+    return names
+
+
 def icons_step():
     """Returns (files, owned dirs, missing standard icons)."""
     glyphs = rolelib.load_json(ROOT / "icons" / "glyphs.json")
-    roles = rolelib.validate(rolelib.load_json(ROOT / "icons" / "roles.json"), glyphs)
-    standard_names = [e["id"] for e in rolelib.load_json(ROOT / "icons" / "standard.json")]
-    on_disk = sorted(p.stem for p in (ROOT / "icons" / "standard").glob("*.svg"))
-    if sorted(standard_names) != on_disk:
-        raise svgsubset.SvgError("icons/standard.json and icons/standard/*.svg list different icons: "
-                                 f"{sorted(set(standard_names) ^ set(on_disk))}")
-    files = {"icons/coverage.md": rolelib.coverage_markdown(roles, standard_names, glyphs)}
+    standard_names = indexed_names("standard")
+    angular_names = indexed_names("angular")
+    roles = rolelib.validate(rolelib.load_json(ROOT / "icons" / "roles.json"), glyphs, angular_names)
+    files = {"icons/coverage.md": rolelib.coverage_markdown(roles, standard_names, glyphs, angular_names)}
     missing = rolelib.missing_standard(roles, standard_names)
     standard = parse_dir(ROOT / "icons" / "standard", standard_names)
+    angular = parse_dir(ROOT / "icons" / "angular", angular_names)
     brand = parse_dir(ROOT / "icons" / "svg", [g["id"] for g in glyphs])
     if not missing:
-        files.update(swiftgen_icons.generate(standard, roles))
+        files.update(swiftgen_icons.generate(standard, roles, angular))
         assets_license = (ROOT / "ASSETS-LICENSE").read_text(encoding="utf-8")
         files.update(swiftgen_brand.generate(brand, roles, assets_license))
         for path in swiftgen_brand.stamped_sources(ROOT):

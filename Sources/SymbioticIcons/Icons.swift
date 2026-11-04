@@ -14,6 +14,17 @@ public enum ResolvedIcon: Sendable, Hashable {
     case wordmark(String)
 }
 
+/// Which icon set a call draws from (since 0.2.1). Chosen per call; there is no
+/// app-wide setting.
+public enum IconSet: String, Sendable, Hashable, CaseIterable {
+    /// The default: the registered brand glyph where the provider maps the role,
+    /// otherwise the standard icon.
+    case standard
+    /// The angular icon (`IconRole.angular`) where the role has one; any other
+    /// role draws exactly as `.standard`.
+    case angular
+}
+
 /// Resolves roles: the provider's drawing if it maps the role to a non-empty
 /// drawing, otherwise the standard icon; brand.logo without one becomes the wordmark.
 public struct IconResolver: Sendable {
@@ -24,6 +35,15 @@ public struct IconResolver: Sendable {
     }
 
     public func resolve(_ role: IconRole) -> ResolvedIcon {
+        resolve(role, set: .standard)
+    }
+
+    /// Resolves `role` in `set`: `.angular` draws the role's angular icon if it
+    /// has one and otherwise falls back to `.standard`.
+    public func resolve(_ role: IconRole, set: IconSet) -> ResolvedIcon {
+        if set == .angular, let angular = role.angular {
+            return .drawing(angular.drawing)
+        }
         if let drawing = provider?.drawing(for: role), !drawing.shapes.isEmpty {
             return .drawing(drawing)
         }

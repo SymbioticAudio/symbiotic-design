@@ -2,7 +2,8 @@
 """Render reference PNGs of every icon SVG with headless Chrome.
 
 Usage: python3 tools/references.py [name ...]
-Writes Tests/SymbioticIconsTests/References/<name>.png for icons/standard/
+Writes Tests/SymbioticIconsTests/References/<name>.png for icons/standard/,
+Tests/SymbioticIconsTests/References/angular/<name>.png for icons/angular/
 and Tests/SymbioticBrandTests/References/<glyph>.png for icons/svg/ (those
 renderings are all rights reserved, see ASSETS-LICENSE). Each PNG is 48x48,
 black ink on a transparent background; the fidelity tests compare its alpha
@@ -21,6 +22,7 @@ CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacO
 SIZE = 48
 SETS = [
     (ROOT / "icons" / "standard", ROOT / "Tests" / "SymbioticIconsTests" / "References"),
+    (ROOT / "icons" / "angular", ROOT / "Tests" / "SymbioticIconsTests" / "References" / "angular"),
     (ROOT / "icons" / "svg", ROOT / "Tests" / "SymbioticBrandTests" / "References"),
 ]
 PAGE = ("<!doctype html><html><head><meta charset=\"utf-8\"><style>"

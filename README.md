@@ -5,9 +5,9 @@ VizDAW and EG13: design tokens, icons and a Swift package that draws them.
 
 ## Licences (two of them)
 
-- **Code, design tokens and the standard icon set** (`icons/standard/`):
-  MIT — see `LICENSE`. The standard icons and the standard section of the
-  contact sheet are MIT.
+- **Code, design tokens and the standard and angular icon sets**
+  (`icons/standard/`, `icons/angular/`): MIT — see `LICENSE`. The standard
+  and angular icons and their sections of the contact sheet are MIT.
 - **Branded artwork** (the owner's glyphs and logo, and anything rendered
   from them): **all rights reserved** — see `ASSETS-LICENSE`, which lists
   the reserved paths (among them `source-art/`, `icons/svg/glyph-*`,
@@ -15,6 +15,10 @@ VizDAW and EG13: design tokens, icons and a Swift package that draws them.
   brand tests and glyph reference renders). Public visibility grants no
   rights to reuse it. Every generated `SymbioticBrand` file starts with the
   `ASSETS-LICENSE` notice.
+
+## Status
+
+Current release: **0.2.1** (see [Releases](#releases)). Tags are `MAJOR.MINOR.PATCH`.
 
 ## Swift package
 
@@ -24,7 +28,7 @@ macOS 14 or later. Four products:
 | Product | Licence | What it gives you |
 |---|---|---|
 | `SymbioticTokens` | MIT | `Theme` with typed groups (`theme.meter.clip.color`, `theme.spacing.m`, `theme.type.body.font`), the themes below, `Theme.all`, the theme-independent `Brand` colours, and the SwiftUI environment value `\.symbioticTheme` |
-| `SymbioticIcons` | MIT | the standard icons as drawing code, `IconRole`, `Icon(_:size:)` (SwiftUI), `NSImage.icon(_:size:theme:)` (template image), `Icons.register(_:)` |
+| `SymbioticIcons` | MIT | the standard and angular icons as drawing code, `IconRole`, `IconSet`, `Icon(_:size:set:)` (SwiftUI), `NSImage.icon(_:size:theme:set:)` (template image), `Icons.register(_:)` |
 | `SymbioticBrand` | all rights reserved | the owner's glyphs and logo as drawing code, and `SymbioticBrand.provider` |
 | `SymbioticControls` | MIT | the family's knob, fader and number box (SwiftUI): geometry and interaction shared, colours injected through palettes |
 
@@ -42,11 +46,19 @@ Icons.register(SymbioticBrand.provider)
 // anywhere
 Icon(.transportPlay, size: 16)                 // SwiftUI, current foreground style
 NSImage.icon(.modeLoop, size: 16, theme: .studioDark)   // AppKit template image
+Icon(.transportRecording, size: 16, set: .angular)      // the angular set, for this call only
 ```
 
 A role draws its brand glyph when the brand provider is registered and maps
 that role, otherwise its standard icon. `brand.logo` without the provider is
-the text wordmark "SymbioticAudio". A fork removes only the `SymbioticBrand`
+the text wordmark "SymbioticAudio". That is `IconSet.standard`, the default.
+`IconSet.angular` (since 0.2.1) draws the role's angular icon
+(`icons/angular/`, `IconRole.angular`) where it has one and otherwise falls
+back to the default; the set is chosen per call, with no app-wide switch. The
+angular set covers 14 roles: `transportPlay`, `transportStop`,
+`transportRecord`, `transportRecording`, `recordArm`, `inputAudio`,
+`editorPianoRoll`, `editRemove`, `viewZoomIn`, `viewZoomOut`, `statusFault`,
+`statusFaultIndicator`, `settingsKeys` and `settingsAudio`. A fork removes only the `SymbioticBrand`
 dependency and still has a complete icon set. After removing the Brand
 product, clean the build folder (a stale `SymbioticBrand` module in `.build`
 or DerivedData can make `canImport` succeed and then fail at link time). The
@@ -169,8 +181,13 @@ Knob(value: gain, arcColour: Theme.console.control.gain.color, style: KnobStyle(
   (`style.knobSkirt`) and fader cap (`style.capStyle`) styles come from the
   theme too. Corner radii come from the `radius` tokens, which win over
   `style.corners`.
-- **Fader:** a well, scale marks and a cap in the caller's colour.
-- **Number box:** click to type; Return commits, Esc cancels. Text is trimmed
+- **Fader:** a well, scale marks and a cap in the caller's colour. The cap
+  draws 29 × 42 points (`ControlMetrics.faderCap`; 36 × 52 in 0.2.0); its hit
+  frame stays at least 36 × 52 (`ControlMetrics.faderCapHit`), so the grab
+  area did not shrink with it.
+- **Number box:** click to type; Return commits; Esc or losing focus cancels
+  and shows the old text, calling neither `commit` nor `onRefuse` (since
+  0.2.1; 0.2.0 committed on losing focus). Text is trimmed
   and refused (never cut) past 32 characters or with control characters; a
   refusal or a `commit` that returns false keeps the old text.
 - **Interaction:** drag up or down (⌥ for fine; pressing or releasing ⌥
@@ -181,7 +198,7 @@ Knob(value: gain, arcColour: Theme.console.control.gain.color, style: KnobStyle(
   that SwiftUI cancels (the view goes away, the window stops being key) still
   sends its end, once.
   Every hit frame is at least 24 × 24 points. There is no scroll-wheel control
-  in 0.2.0.
+  (as of 0.2.1).
 
 ## Sources and generated files
 
@@ -189,6 +206,7 @@ Knob(value: gain, arcColour: Theme.console.control.gain.color, style: KnobStyle(
 |---|---|
 | `tokens/tokens.json` | `Sources/SymbioticTokens/Generated/`, `tokens/contrast.md` |
 | `icons/standard/*.svg`, `icons/standard.json` | `Sources/SymbioticIcons/Generated/StandardIcon+Generated.swift` |
+| `icons/angular/*.svg`, `icons/angular.json` | `Sources/SymbioticIcons/Generated/AngularIcon+Generated.swift` |
 | `icons/roles.json` | `Sources/SymbioticIcons/Generated/IconRole+Generated.swift`, `icons/coverage.md` |
 | `icons/svg/glyph-*.svg`, `icons/glyphs.json` | `Sources/SymbioticBrand/Generated/` |
 | the SVGs above | `icons/contact-sheet.html` (`tools/contact_sheet.py`) |
@@ -216,7 +234,8 @@ macos-15 runner's default Xcode (Swift 6.1), the oldest toolchain supported.
 - `tokens/contrast.md` lists each text/surface pair declared in
   `tokens.json` against WCAG AA per theme; warnings do not fail the build.
 - `icons/coverage.md` is the designer's brief: roles with no brand glyph,
-  standard icons still to draw, and glyphs not yet assigned to a role.
+  standard icons still to draw, the roles of the angular set, and glyphs not
+  yet assigned to a role.
 - The SVG subset the generator accepts is listed in
   `docs/superpowers/specs/2026-10-20-design-system-design.md` section 3.1;
   anything else is an error.
@@ -225,8 +244,8 @@ macos-15 runner's default Xcode (Swift 6.1), the oldest toolchain supported.
 
 Automated tests cannot judge looks. Before tagging a release:
 
-- Open `icons/contact-sheet.html` and confirm the glyphs and standard icons
-  look right.
+- Open `icons/contact-sheet.html` and confirm the glyphs, standard icons and
+  angular icons look right.
 - In an app, switch through all six themes in both light and dark macOS.
   `classic-light` must stay light in Dark Mode, with dark icons.
 - Read `tokens/contrast.md`: body text passes AA on every surface in every theme (tested).
@@ -243,7 +262,36 @@ Automated tests cannot judge looks. Before tagging a release:
 - `icons/standard/` — 107 standard icons (transport, edit, app, audio,
   editor, notation) drawn in the same house style, MIT-licensed; index in
   `icons/standard.json`.
+- `icons/angular/` — 14 angular icons (since 0.2.1), MIT-licensed; index in
+  `icons/angular.json`, roles in `icons/roles.json`.
 - Requests between the app projects are kept in a local, unpublished HANDOFF file.
+
+## Releases
+
+### 0.2.1
+
+- **Fader cap 20 % smaller:** `ControlMetrics.faderCap` is 29 × 42 (was
+  36 × 52). The hit frame is unchanged: `hitSize(.faderCap)` is at least
+  `ControlMetrics.faderCapHit`, 36 × 52. A fader is 10 points shorter for the
+  same `throwLength` (its height is the throw plus the cap). The 0.2.0 mockups
+  (`tools/mockup.py`) draw the new cap.
+- **Angular icon set (MIT):** 14 icons in `icons/angular/`, generated into
+  `AngularIcon`. New `IconSet` (`.standard`, `.angular`), chosen per call:
+  `Icon(_:size:set:)`, `Icon(_:size:set:resolver:)`,
+  `NSImage.icon(_:size:theme:set:resolver:)` and
+  `IconResolver.resolve(_:set:)`. `set` defaults to `.standard`, so existing
+  calls build and draw as before. `IconRole.angular` names a role's angular
+  icon. The `recording` icon's diamond is a true cutout.
+- **Number box: losing focus cancels** (Ruling 4): like Esc, it shows the old
+  text and calls neither `commit` nor `onRefuse`. Only Return commits. In
+  0.2.0, leaving the field committed.
+- **Two new roles:** `transport.recording` ("Recording", standard `record`)
+  and `status.fault-indicator` ("Fault indicator", standard `status-dot`).
+
+### 0.2.0
+
+- `SymbioticControls` (knob, fader, number box), the six themes and the
+  0.2.0 token groups and styles.
 
 ## Special thanks
 

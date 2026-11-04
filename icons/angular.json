@@ -1,0 +1,86 @@
+[
+  {
+    "id": "fault",
+    "name": "Fault",
+    "category": "app",
+    "description": "Outlined octagon with a diagonal cross"
+  },
+  {
+    "id": "fault-indicator",
+    "name": "Fault indicator",
+    "category": "app",
+    "description": "Solid octagon"
+  },
+  {
+    "id": "remove",
+    "name": "Remove",
+    "category": "edit",
+    "description": "Square outline with a horizontal bar"
+  },
+  {
+    "id": "zoom-in",
+    "name": "Zoom in",
+    "category": "app",
+    "description": "Square lens with a heavy diagonal handle and a plus"
+  },
+  {
+    "id": "zoom-out",
+    "name": "Zoom out",
+    "category": "app",
+    "description": "Square lens with a heavy diagonal handle and a minus"
+  },
+  {
+    "id": "audio",
+    "name": "Audio",
+    "category": "audio",
+    "description": "Six solid vertical bars of a waveform, tallest in the middle"
+  },
+  {
+    "id": "piano-roll",
+    "name": "Piano roll",
+    "category": "editor",
+    "description": "Keyboard frame: thin key dividers and three solid black keys"
+  },
+  {
+    "id": "record",
+    "name": "Record",
+    "category": "transport",
+    "description": "Circle outline around a solid diamond"
+  },
+  {
+    "id": "armed",
+    "name": "Record arm",
+    "category": "transport",
+    "description": "Circle outline around a solid diamond (the record icon, for the arm role)"
+  },
+  {
+    "id": "recording",
+    "name": "Recording",
+    "category": "transport",
+    "description": "Solid disc with a diamond cut out"
+  },
+  {
+    "id": "settings-keys",
+    "name": "Keys settings",
+    "category": "app",
+    "description": "Computer keyboard outline with solid keys and a space bar"
+  },
+  {
+    "id": "settings-audio",
+    "name": "Audio settings",
+    "category": "app",
+    "description": "Speaker cabinet outline with a solid tweeter and a diamond driver"
+  },
+  {
+    "id": "play",
+    "name": "Play",
+    "category": "transport",
+    "description": "Solid right-pointing triangle"
+  },
+  {
+    "id": "stop",
+    "name": "Stop",
+    "category": "transport",
+    "description": "Solid square"
+  }
+]

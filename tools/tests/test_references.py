@@ -25,6 +25,11 @@ class Page(unittest.TestCase):
 
 
 class References(unittest.TestCase):
+    def test_the_angular_set_has_references(self):
+        """0.2.1: icons/angular/ renders into References/angular/ (MIT, like the standard set)."""
+        self.assertIn((ROOT / "icons" / "angular", ROOT / "Tests" / "SymbioticIconsTests" / "References" / "angular"),
+                      r.SETS)
+
     def test_every_icon_has_a_48_px_reference(self):
         for src, dst in r.SETS:
             for svg in sorted(src.glob("*.svg")):

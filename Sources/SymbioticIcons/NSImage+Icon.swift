@@ -10,11 +10,12 @@ extension NSImage {
     /// default, so a non-default theme's stroke is never silently ignored).
     /// Drawn into a larger rect, or after `image.size` is changed, the icon fills
     /// that rect but keeps the stroke for `size`; for another size's stroke, ask
-    /// for a new image.
-    public static func icon(_ role: IconRole, size: CGFloat, theme: Theme,
+    /// for a new image. `set` picks the icon set (since 0.2.1; `.angular` falls
+    /// back to `.standard` for a role with no angular icon).
+    public static func icon(_ role: IconRole, size: CGFloat, theme: Theme, set: IconSet = .standard,
                             resolver: IconResolver = Icons.resolver) -> NSImage {
         let image: NSImage
-        switch resolver.resolve(role) {
+        switch resolver.resolve(role, set: set) {
         case .drawing(let drawing):
             let stroke = theme.iconStroke.width(forSize: size)
             image = NSImage(size: NSSize(width: size, height: size))

@@ -59,13 +59,22 @@ def roles_swift(roles):
     for r in roles:
         value = f".{identifier(lower_camel(r['standard']))}" if "standard" in r else "nil"
         lines.append(f"        case .{identifier(lower_camel(r['id']))}: return {value}")
+    lines += ["        }", "    }", "",
+              "    /// The angular (MIT) icon for this role, drawn when a caller asks for `IconSet.angular`;",
+              "    /// nil where the set has none (the role then draws as `IconSet.standard`).",
+              "    public var angular: AngularIcon? {", "        switch self {"]
+    for r in roles:
+        value = f".{identifier(lower_camel(r['angular']))}" if "angular" in r else "nil"
+        lines.append(f"        case .{identifier(lower_camel(r['id']))}: return {value}")
     lines += ["        }", "    }", "}"]
     return "\n".join(lines) + "\n"
 
 
-def generate(standard, roles):
-    """standard: [(name, shapes)] in a stable order -> {relative path: text}."""
+def generate(standard, roles, angular=()):
+    """standard, angular: [(name, shapes)] in a stable order -> {relative path: text}."""
     return {
+        f"{OUT}/AngularIcon+Generated.swift": drawings_enum(
+            "AngularIcon", [(lower_camel(n), n, s) for n, s in angular], MIT_HEADER, ["CoreGraphics"]),
         f"{OUT}/StandardIcon+Generated.swift": drawings_enum(
             "StandardIcon", [(lower_camel(n), n, s) for n, s in standard], MIT_HEADER, ["CoreGraphics"]),
         f"{OUT}/IconRole+Generated.swift": roles_swift(roles),

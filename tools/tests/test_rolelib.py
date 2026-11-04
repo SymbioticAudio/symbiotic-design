@@ -225,5 +225,53 @@ class Sp7Roles(unittest.TestCase):
             self.assertIn(f"`{rid}`", brief)
 
 
+class AngularRoles(unittest.TestCase):
+    """0.2.1: an optional 'angular' icon per role (icons/angular/)."""
+
+    def problems(self, data, angular=("play",)):
+        with self.assertRaises(r.RoleError) as ctx:
+            r.validate(data, GLYPHS, angular)
+        return ctx.exception.problems
+
+    def test_angular_is_optional_and_checked_against_the_index(self):
+        data = catalogue()
+        data["roles"][0]["angular"] = "play"
+        self.assertEqual(len(r.validate(data, GLYPHS, ["play"])), 3)
+        self.assertEqual(len(r.validate(data, GLYPHS)), 3, "no index given: only the name grammar is checked")
+        data["roles"][0]["angular"] = "plya"
+        self.assertIn("transport.play: angular icon 'plya' is not in icons/angular.json", self.problems(data))
+
+    def test_angular_name_grammar(self):
+        for bad in ["../x", "Play", "", 3]:
+            data = catalogue()
+            data["roles"][0]["angular"] = bad
+            self.assertIn(f"transport.play: angular icon name {bad!r} is not a lower-case hyphenated name",
+                          self.problems(data))
+
+    def test_logo_has_no_angular_icon(self):
+        data = catalogue()
+        data["roles"][2]["angular"] = "play"
+        self.assertIn("brand.logo: must not name an angular icon", self.problems(data))
+
+    def test_coverage_lists_the_angular_set(self):
+        data = catalogue()
+        data["roles"][0]["angular"] = "play"
+        roles = r.validate(data, GLYPHS, ["play", "spare"])
+        md = r.coverage_markdown(roles, ["play", "envelope"], GLYPHS, ["play", "spare"])
+        section = md.split("## Angular set")[1]
+        self.assertIn("| `transport.play` | Play | `play` |", section)
+        self.assertNotIn("editor.envelope", section.split("\n### ")[0])
+        self.assertIn("`spare`", section.split("### Angular icons no role uses")[1])
+
+    def test_repository_angular_roles(self):
+        names = [e["id"] for e in r.load_json(ROOT / "icons" / "angular.json")]
+        roles = r.validate(r.load_json(ROOT / "icons" / "roles.json"), r.load_json(ROOT / "icons" / "glyphs.json"),
+                           names)
+        self.assertEqual(sum(1 for x in roles if "angular" in x), 14)
+        md = (ROOT / "icons" / "coverage.md").read_text(encoding="utf-8")
+        self.assertIn("| `transport.recording` | Recording | `recording` |", md)
+        self.assertIn("| `status.fault-indicator` | Fault indicator | `fault-indicator` |", md)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -160,6 +160,29 @@ class Icons(Scratch):
         self.assertEqual(result.returncode, 1)
         self.assertIn("orphan", result.stderr)
 
+    def test_angular_index_and_files_must_agree(self):
+        (self.root / "icons" / "angular" / "orphan.svg").write_text(
+            (self.root / "icons" / "angular" / "play.svg").read_text(encoding="utf-8"), encoding="utf-8")
+        result = self.run_generate()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("icons/angular.json and icons/angular/*.svg list different icons", result.stderr)
+        self.assertIn("orphan", result.stderr)
+
+    def test_unknown_angular_icon_is_rejected(self):
+        def bad(d):
+            d["roles"][0]["angular"] = "nope"
+        self.edit_json("icons/roles.json", bad)
+        result = self.run_generate()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("error: roles.json: transport.play: angular icon 'nope' is not in icons/angular.json",
+                      result.stderr)
+
+    def test_angular_swift_is_written(self):
+        swift = self.root / "Sources" / "SymbioticIcons" / "Generated" / "AngularIcon+Generated.swift"
+        swift.unlink(missing_ok=True)
+        self.assertEqual(self.run_generate().returncode, 0)
+        self.assertIn('    case faultIndicator = "fault-indicator"', swift.read_text(encoding="utf-8"))
+
 
 class Brand(Scratch):
     def test_hand_written_brand_swift_in_subfolders_gets_the_notice(self):
