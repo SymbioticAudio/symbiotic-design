@@ -55,7 +55,8 @@ the text wordmark "SymbioticAudio". That is `IconSet.standard`, the default.
 `IconSet.angular` (since 0.2.1) draws the role's angular icon
 (`icons/angular/`, `IconRole.angular`) where it has one and otherwise falls
 back to the default; the set is chosen per call, with no app-wide switch. The
-angular set covers 14 roles: `transportPlay`, `transportStop`,
+angular set covers 17 roles: `transportPlay`, `transportStop`,
+`transportRewind`, `transportFastForward`, `transportReturnToZero`,
 `transportRecord`, `transportRecording`, `recordArm`, `inputAudio`,
 `editorPianoRoll`, `editRemove`, `viewZoomIn`, `viewZoomOut`, `statusFault`,
 `statusFaultIndicator`, `settingsKeys` and `settingsAudio`. A fork removes only the `SymbioticBrand`
