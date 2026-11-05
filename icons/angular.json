@@ -82,5 +82,23 @@
     "name": "Stop",
     "category": "transport",
     "description": "Solid square"
+  },
+  {
+    "id": "rewind",
+    "name": "Rewind",
+    "category": "transport",
+    "description": "Two solid triangles pointing left"
+  },
+  {
+    "id": "fast-forward",
+    "name": "Fast forward",
+    "category": "transport",
+    "description": "Two solid triangles pointing right"
+  },
+  {
+    "id": "return-to-zero",
+    "name": "Return to zero",
+    "category": "transport",
+    "description": "A solid bar and a solid triangle pointing left at it"
   }
 ]

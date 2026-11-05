@@ -267,7 +267,7 @@ class AngularRoles(unittest.TestCase):
         names = [e["id"] for e in r.load_json(ROOT / "icons" / "angular.json")]
         roles = r.validate(r.load_json(ROOT / "icons" / "roles.json"), r.load_json(ROOT / "icons" / "glyphs.json"),
                            names)
-        self.assertEqual(sum(1 for x in roles if "angular" in x), 14)
+        self.assertEqual(sum(1 for x in roles if "angular" in x), 17)
         md = (ROOT / "icons" / "coverage.md").read_text(encoding="utf-8")
         self.assertIn("| `transport.recording` | Recording | `recording` |", md)
         self.assertIn("| `status.fault-indicator` | Fault indicator | `fault-indicator` |", md)

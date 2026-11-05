@@ -21,6 +21,7 @@ private struct OneRoleProvider: IconProvider {
         .viewZoomIn: .zoomIn, .viewZoomOut: .zoomOut, .inputAudio: .audio, .editorPianoRoll: .pianoRoll,
         .transportRecord: .record, .recordArm: .armed, .transportRecording: .recording,
         .settingsKeys: .settingsKeys, .settingsAudio: .settingsAudio, .transportPlay: .play, .transportStop: .stop,
+        .transportRewind: .rewind, .transportFastForward: .fastForward, .transportReturnToZero: .returnToZero,
     ]
 
     @Test func theRolesMapToTheApprovedAngularIcons() {
@@ -96,6 +97,18 @@ private struct OneRoleProvider: IconProvider {
         let a = try #require(angular.cgImage(forProposedRect: nil, context: nil, hints: nil))
         let s = try #require(standard.cgImage(forProposedRect: nil, context: nil, hints: nil))
         #expect(IconBitmap.alpha(of: a) != IconBitmap.alpha(of: s))
+    }
+
+    @Test func theTransportJumpsDrawAngular() throws {
+        for role in [IconRole.transportRewind, .transportFastForward, .transportReturnToZero] {
+            let angular = NSImage.icon(role, size: 16, theme: .classicLight, set: .angular, resolver: plain)
+            let standard = NSImage.icon(role, size: 16, theme: .classicLight, set: .standard, resolver: plain)
+            let a = try #require(angular.cgImage(forProposedRect: nil, context: nil, hints: nil))
+            let s = try #require(standard.cgImage(forProposedRect: nil, context: nil, hints: nil))
+            let mask = IconBitmap.alpha(of: a)
+            #expect(mask.contains { $0 > 128 }, "\(role) is blank")
+            #expect(mask != IconBitmap.alpha(of: s), "\(role) draws as the standard icon")
+        }
     }
 
     /// Existing call sites compile unchanged; the set is an extra, defaulted argument.

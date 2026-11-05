@@ -437,10 +437,10 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
         case .transportStop: return .stop
         case .transportRecord: return .record
         case .transportRecording: return .recording
-        case .transportReturnToZero: return nil
+        case .transportReturnToZero: return .returnToZero
         case .transportGoToEnd: return nil
-        case .transportRewind: return nil
-        case .transportFastForward: return nil
+        case .transportRewind: return .rewind
+        case .transportFastForward: return .fastForward
         case .transportPreviousMarker: return nil
         case .transportNextMarker: return nil
         case .transportPunchIn: return nil

@@ -18,6 +18,9 @@ public enum AngularIcon: String, Sendable, Hashable, CaseIterable {
     case settingsAudio = "settings-audio"
     case play = "play"
     case stop = "stop"
+    case rewind = "rewind"
+    case fastForward = "fast-forward"
+    case returnToZero = "return-to-zero"
 
     /// The icon on its 24-unit grid.
     public var drawing: IconDrawing {
@@ -36,6 +39,9 @@ public enum AngularIcon: String, Sendable, Hashable, CaseIterable {
         case .settingsAudio: return AngularIconDrawings.settingsAudio
         case .play: return AngularIconDrawings.play
         case .stop: return AngularIconDrawings.stop
+        case .rewind: return AngularIconDrawings.rewind
+        case .fastForward: return AngularIconDrawings.fastForward
+        case .returnToZero: return AngularIconDrawings.returnToZero
         }
     }
 }
@@ -125,5 +131,20 @@ enum AngularIconDrawings {
     /// stop
     static let stop: IconDrawing = IconDrawing(shapes: [
         IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(6, 6), .line(18, 6), .line(18, 18), .line(6, 18), .close]),
+    ])
+    /// rewind
+    static let rewind: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(12, 5.5), .line(4, 12), .line(12, 18.5), .close]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(20, 5.5), .line(12, 12), .line(20, 18.5), .close]),
+    ])
+    /// fast-forward
+    static let fastForward: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(4, 5.5), .line(12, 12), .line(4, 18.5), .close]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(12, 5.5), .line(20, 12), .line(12, 18.5), .close]),
+    ])
+    /// return-to-zero
+    static let returnToZero: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(4.5, 5.5), .line(6.5, 5.5), .line(6.5, 18.5), .line(4.5, 18.5), .close]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(19.5, 5.5), .line(8, 12), .line(19.5, 18.5), .close]),
     ])
 }

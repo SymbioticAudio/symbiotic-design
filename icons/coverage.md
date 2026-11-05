@@ -149,6 +149,9 @@ Roles drawn from `icons/angular/` when a caller asks for `IconSet.angular`; ever
 | `transport.stop` | Stop | `stop` |
 | `transport.record` | Record | `record` |
 | `transport.recording` | Recording | `recording` |
+| `transport.return-to-zero` | Return to zero | `return-to-zero` |
+| `transport.rewind` | Rewind | `rewind` |
+| `transport.fast-forward` | Fast forward | `fast-forward` |
 | `record.arm` | Record arm | `armed` |
 | `input.audio` | Audio input | `audio` |
 | `editor.piano-roll` | Piano roll | `piano-roll` |

@@ -2,7 +2,7 @@
 
 Angular icons — MIT (see ../../LICENSE). Since 0.2.1.
 
-14 filled-style icons, one file per icon: `<name>.svg`. The index with names, categories
+17 filled-style icons, one file per icon: `<name>.svg`. The index with names, categories
 and descriptions is `../angular.json`; `../roles.json` maps a role to one with its
 `angular` key. Each keeps the subject and fill of the conventional system symbol it
 stands in for, drawn in the house construction: miter joins, butt caps, square corners.

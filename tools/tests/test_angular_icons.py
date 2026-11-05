@@ -3,6 +3,7 @@ import json
 import pathlib
 import re
 import sys
+import xml.etree.ElementTree as ET
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
@@ -21,6 +22,8 @@ MAPPING = {
     "editor.piano-roll": "piano-roll", "transport.record": "record", "record.arm": "armed",
     "transport.recording": "recording", "settings.keys": "settings-keys", "settings.audio": "settings-audio",
     "transport.play": "play", "transport.stop": "stop",
+    "transport.rewind": "rewind", "transport.fast-forward": "fast-forward",
+    "transport.return-to-zero": "return-to-zero",
 }
 
 
@@ -120,6 +123,25 @@ class AngularIcons(unittest.TestCase):
         self.assertEqual(winding(disc.ops, 13.5, 13), 0, "inside the diamond is not cut out")
         self.assertNotEqual(winding(disc.ops, 12, 5.5), 0, "the ring is not filled")
         self.assertNotEqual(winding(disc.ops, 17, 17), 0, "the ring is not filled")
+
+    def test_the_transport_jumps_are_solid(self):
+        """rewind, fast-forward and return-to-zero: polygons only, solid, two each; the first
+        two are mirror images about x = 12."""
+        points = {}
+        for name in ("rewind", "fast-forward", "return-to-zero"):
+            root = ET.parse(ANGULAR / f"{name}.svg").getroot()
+            kids = list(root)
+            self.assertEqual(len(kids), 2, name)
+            for k in kids:
+                self.assertEqual(k.tag.split("}")[1], "polygon", name)
+                self.assertEqual(k.get("fill"), "currentColor", name)
+                self.assertEqual(k.get("stroke"), "none", name)
+            points[name] = {tuple(float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", k.get("points")))
+                            for k in kids}
+        def pts(poly):
+            return {(poly[i], poly[i + 1]) for i in range(0, len(poly), 2)}
+        mirror = {frozenset((24 - x, y) for x, y in pts(poly)) for poly in points["fast-forward"]}
+        self.assertEqual({frozenset(pts(poly)) for poly in points["rewind"]}, mirror)
 
     def test_contact_sheet_shows_the_angular_set(self):
         page = (ROOT / "icons" / "contact-sheet.html").read_text(encoding="utf-8")
