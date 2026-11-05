@@ -18,7 +18,7 @@ VizDAW and EG13: design tokens, icons and a Swift package that draws them.
 
 ## Status
 
-Current release: **0.2.1** (see [Releases](#releases)). Tags are `MAJOR.MINOR.PATCH`.
+Current release: **0.2.2** (see [Releases](#releases)). Tags are `MAJOR.MINOR.PATCH`.
 
 ## Swift package
 
@@ -262,11 +262,19 @@ Automated tests cannot judge looks. Before tagging a release:
 - `icons/standard/` — 107 standard icons (transport, edit, app, audio,
   editor, notation) drawn in the same house style, MIT-licensed; index in
   `icons/standard.json`.
-- `icons/angular/` — 14 angular icons (since 0.2.1), MIT-licensed; index in
+- `icons/angular/` — 17 angular icons (since 0.2.1), MIT-licensed; index in
   `icons/angular.json`, roles in `icons/roles.json`.
 - Requests between the app projects are kept in a local, unpublished HANDOFF file.
 
 ## Releases
+
+### 0.2.2
+
+- **Three angular transport icons:** `rewind`, `fast-forward` and
+  `return-to-zero`, drawn for the roles `transport.rewind`,
+  `transport.fast-forward` and `transport.return-to-zero` (17 angular icons).
+- **Number box focus:** the number box gives the keyboard back to the box after
+  Return or Esc, not after losing focus. The public API is unchanged.
 
 ### 0.2.1
 
@@ -275,18 +283,20 @@ Automated tests cannot judge looks. Before tagging a release:
   `ControlMetrics.faderCapHit`, 36 × 52. A fader is 10 points shorter for the
   same `throwLength` (its height is the throw plus the cap). The 0.2.0 mockups
   (`tools/mockup.py`) draw the new cap.
-- **Angular icon set (MIT):** 14 icons in `icons/angular/`, generated into
+- **Angular icon set (MIT):** 14 icons (15 approved drawings; Settings' recording page and `transport.record` share `record`) in `icons/angular/`, generated into
   `AngularIcon`. New `IconSet` (`.standard`, `.angular`), chosen per call:
   `Icon(_:size:set:)`, `Icon(_:size:set:resolver:)`,
   `NSImage.icon(_:size:theme:set:resolver:)` and
   `IconResolver.resolve(_:set:)`. `set` defaults to `.standard`, so existing
   calls build and draw as before. `IconRole.angular` names a role's angular
   icon. The `recording` icon's diamond is a true cutout.
-- **Number box: losing focus cancels** (Ruling 4): like Esc, it shows the old
+- **Number box: losing focus cancels** (changed from 0.2.0): like Esc, it shows the old
   text and calls neither `commit` nor `onRefuse`. Only Return commits. In
   0.2.0, leaving the field committed.
 - **Two new roles:** `transport.recording` ("Recording", standard `record`)
   and `status.fault-indicator` ("Fault indicator", standard `status-dot`).
+  Adds `IconRole.transportRecording` and `.statusFaultIndicator`: an exhaustive
+  `switch` over `IconRole` needs the two cases.
 
 ### 0.2.0
 

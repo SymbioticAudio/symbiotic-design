@@ -102,6 +102,36 @@ import SymbioticTokens
         #expect(passed == ["-6"] && !m.editing && m.draft == m.shown)
     }
 
+    /// Pre-flight I2 and D021 m1: the view decides from these two functions, so a blur that
+    /// reverted to committing, or one that pulled the keyboard back, fails here.
+    @Test func aReturnThenTheFieldsFocusLossStillRefocusesTheBox() {
+        #expect(NumberBoxModel.reason(focusNow: false) == .focusLost)
+        #expect(NumberBoxModel.reason(focusNow: true) == nil)
+        var m = NumberBoxModel(text: "-4.2")
+        var passed: [String] = []
+        m.begin()
+        m.type("-9")
+        let submitted = m.end(.submit, commit: { passed.append($0); return true }, onRefuse: nil)
+        #expect(submitted && passed == ["-9"])
+        // The field hides and loses focus: a second end arrives with no edit open.
+        let lost = m.end(NumberBoxModel.reason(focusNow: false)!, commit: { passed.append($0); return true }, onRefuse: nil)
+        #expect(!lost && passed == ["-9"])
+        // The view's composed decision uses only the call that returned true.
+        #expect(submitted && NumberBoxModel.refocusesBox(after: .submit))
+        // A plain blur with an edit open cancels, commits nothing and does not refocus.
+        var n = NumberBoxModel(text: "-4.2")
+        n.begin()
+        n.type("-9")
+        let blurred = n.end(NumberBoxModel.reason(focusNow: false)!, commit: { passed.append($0); return true }, onRefuse: nil)
+        #expect(blurred && passed == ["-9"] && !NumberBoxModel.refocusesBox(after: .focusLost))
+    }
+
+    @Test func theBoxTakesTheKeyboardBackAfterReturnAndEscOnly() {
+        #expect(NumberBoxModel.refocusesBox(after: .submit))
+        #expect(NumberBoxModel.refocusesBox(after: .escape))
+        #expect(!NumberBoxModel.refocusesBox(after: .focusLost))
+    }
+
     @Test func aLongPasteIsRefusedNotCut() {
         var m = NumberBoxModel(text: "0.0 dB")
         m.begin()

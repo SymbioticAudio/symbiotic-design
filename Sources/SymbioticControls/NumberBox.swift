@@ -3,7 +3,8 @@ import SwiftUI
 import SymbioticTokens
 
 /// A typed-value box. Click (or press Return or Space when focused) to edit; Return
-/// commits; Esc or leaving the field cancels and shows the old text (since 0.2.1). The
+/// commits; Esc or leaving the field cancels and shows the old text (since 0.2.1). After Return or
+/// Esc the box takes the keyboard back; after leaving the field it does not (since 0.2.2). The
 /// text goes through `NumberEntry.clean` first: refused text never reaches `commit`
 /// (`onRefuse` is called instead), and nothing is ever cut to fit. If `commit` returns
 /// false the old text stays.
@@ -48,7 +49,7 @@ public struct NumberBox: View {
                     .onAppear { fieldFocused = true }
                     .onSubmit { end(.submit) }
                     .onExitCommand { end(.escape) }
-                    .onChange(of: fieldFocused) { _, now in if !now { end(.focusLost) } }
+                    .onChange(of: fieldFocused) { _, now in if let r = NumberBoxModel.reason(focusNow: now) { end(r) } }
                     .padding(.horizontal, 3)
             } else {
                 Text(text)
@@ -92,7 +93,8 @@ public struct NumberBox: View {
 
     private func end(_ reason: NumberBoxModel.EndReason) {
         var m = model.wrappedValue
-        m.end(reason, commit: commit, onRefuse: onRefuse)
+        let wasOpen = m.end(reason, commit: commit, onRefuse: onRefuse)
         model.wrappedValue = m
+        if wasOpen { boxFocused = NumberBoxModel.refocusesBox(after: reason) }
     }
 }

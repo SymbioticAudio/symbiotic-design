@@ -65,14 +65,26 @@ struct NumberBoxModel {
     /// How an edit ends.
     enum EndReason { case submit, escape, focusLost }
 
+    /// What the field's focus becoming `focusNow` means: losing it ends the edit as
+    /// `.focusLost`; gaining it is not an end.
+    static func reason(focusNow: Bool) -> EndReason? { focusNow ? nil : .focusLost }
+
+    /// Whether the box takes the keyboard back after an edit ended this way: after Return
+    /// or Esc, not after losing focus (a blur must not pull focus back).
+    static func refocusesBox(after reason: EndReason) -> Bool { reason != .focusLost }
+
     /// The one way the view ends an edit. Only Return commits; Esc and losing focus
-    /// cancel, calling neither `commit` nor `onRefuse` (Ruling 4, since 0.2.1). After an
-    /// edit has ended (Return hides the field, which then loses focus) this does nothing.
-    mutating func end(_ reason: EndReason, commit: (String) -> Bool, onRefuse: (() -> Void)?) {
+    /// cancel, calling neither `commit` nor `onRefuse` (Ruling 4, since 0.2.1). Returns
+    /// true only when an edit was open: after Return the field hides and loses focus, and
+    /// that second end finds no edit, does nothing and returns false.
+    @discardableResult
+    mutating func end(_ reason: EndReason, commit: (String) -> Bool, onRefuse: (() -> Void)?) -> Bool {
+        guard editing else { return false }
         switch reason {
         case .submit: self.commit(commit, onRefuse: onRefuse)
         case .escape, .focusLost: cancel()
         }
+        return true
     }
 
     mutating func cancel() {
