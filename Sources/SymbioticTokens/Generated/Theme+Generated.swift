@@ -1286,7 +1286,7 @@ extension Theme {
         name: "Console",
         appearance: .dark,
         knobFinish: .shaded,
-        style: ThemeStyle(labels: .caps, legendFamily: .system, numberFamily: .system, corners: .rounded, panelBands: .banded, knobSkirt: .knurled, capStyle: .ridged, tile: .bar),
+        style: ThemeStyle(labels: .caps, legendFamily: .technical, numberFamily: .system, corners: .rounded, panelBands: .banded, knobSkirt: .knurled, capStyle: .ridged, tile: .bar),
         isPlaceholder: false,
         surface: SurfaceColors(
             window: ThemeColor(hex: 0x141619FF),
@@ -1749,10 +1749,11 @@ public struct ThemeStyle: Sendable, Hashable {
         case condensedCaps
     }
 
-    /// Font family of names, section legends, buttons and menus: the system sans or the system serif
+    /// Font family of names, section legends, buttons and menus: the system sans, the system serif, or the technical sans (DIN Alternate, else the system sans)
     public enum LegendFamily: String, Sendable, Hashable, CaseIterable {
         case system
         case serif
+        case technical
     }
 
     /// Font family of scale marks, readouts and number boxes: the system sans or the system serif

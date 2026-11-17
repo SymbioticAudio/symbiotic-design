@@ -24,6 +24,22 @@ import SymbioticTokens
         #expect(NumberBoxPalette(theme: .flat).cornerRadius == Theme.flat.radius.s)
     }
 
+    /// 0.2.3: the legend family picks the label font. Technical is DIN
+    /// Alternate where macOS has it, otherwise the system sans.
+    @Test func theLegendFamilyPicksTheLabelFont() {
+        let caption = Theme.classicLight.type.caption.size
+        #expect(themedLabelFont(.classicLight) == .system(size: caption, weight: .bold, design: .default))
+        #expect(themedLabelFont(.classicLight, size: 13, weight: .semibold) == .system(size: 13, weight: .semibold, design: .default))
+        let technical: Font =
+            LegendFont.technicalInstalled
+            ? .custom(LegendFont.technicalFamily, fixedSize: 13) : .system(size: 13, weight: .semibold, design: .default)
+        #expect(themedLabelFont(.console, size: 13, weight: .semibold) == technical)
+        #expect(KnobPalette(theme: .console).labelFont == themedLabelFont(.console))
+        #expect(LegendFont.technicalFamily == "DIN Alternate")
+        // macOS ships DIN Alternate in /System/Library/Fonts/Supplemental.
+        #expect(LegendFont.technicalInstalled)
+    }
+
     @Test func cornerRadiiComeFromTheRadiusTokens() {
         // Review M5: Flat's square corners draw square chips and wells too.
         #expect(KnobPalette(theme: .flat).chipRadius == 0 && FaderPalette(theme: .flat).wellRadius == 0)

@@ -18,7 +18,7 @@ VizDAW and EG13: design tokens, icons and a Swift package that draws them.
 
 ## Status
 
-Current release: **0.2.2** (see [Releases](#releases)). Tags are `MAJOR.MINOR.PATCH`.
+Current release: **0.2.3** (see [Releases](#releases)). Tags are `MAJOR.MINOR.PATCH`.
 
 ## Swift package
 
@@ -111,7 +111,7 @@ dark appearance, so a light theme stays light when macOS is in Dark Mode.
   | Field | Values (first is the default) |
   |---|---|
   | `labels` | `plain`, `lowercase`, `caps`, `condensedCaps` |
-  | `legendFamily` | `system`, `serif` (names, legends, buttons, menus) |
+  | `legendFamily` | `system`, `serif`, `technical` (names, legends, buttons, menus; `technical` is DIN Alternate, else the system sans) |
   | `numberFamily` | `system`, `serif` (scale marks, readouts, number boxes) |
   | `corners` | `rounded`, `square` |
   | `panelBands` | `plain`, `banded` (strip sections on the `band` colours) |
@@ -173,6 +173,10 @@ import SymbioticTokens
 Knob(value: gain, arcColour: Theme.console.control.gain.color, style: KnobStyle(size: .medium), palette: KnobPalette(theme: .console),
      relief: Relief(theme: .console), accessibilityLabel: "Gain", accessibilityValue: "0.0 dB", onBegin: touch, onChange: { gain = $0 }, onEnd: release, onReset: { gain = 0.5 })
 ```
+
+`themedLabelFont(theme, size:weight:)` (public since 0.2.3) is the font for an
+app's own legends in the theme's legend family and label style: the caption
+size and bold by default. The knob's labels use it.
 
 - **Knob:** three sizes (28, 38 and 48 points), cap and skirt band, a 270° sweep
   from 7:30 to 4:30, the value arc in the skirt band, outside, or off, an
@@ -268,6 +272,15 @@ Automated tests cannot judge looks. Before tagging a release:
 - Requests between the app projects are kept in a local, unpublished HANDOFF file.
 
 ## Releases
+
+### 0.2.3
+
+- **Technical legend family:** `style.legendFamily` gains `technical`, DIN
+  Alternate (macOS ships it in `/System/Library/Fonts/Supplemental`), falling
+  back to the system sans where it is missing (`LegendFont.technicalInstalled`).
+  Console's legends use it; its numbers stay on the system sans.
+- **`themedLabelFont` is public**, with an optional size and weight, so apps
+  set their own legends in the theme's family.
 
 ### 0.2.2
 

@@ -27,7 +27,8 @@ SYMBIOTIC_CHANGES = {"surface.raised", "strip.bus", "type.label"}
 # Per-theme style tokens (controller ruling R-G1a); G1 round 3 gives Symbiotic EG13's label treatment.
 LABEL_STYLES = {"plain", "lowercase", "caps", "condensedCaps"}
 # G1 round 4: legend and number font families (system sans or system serif); Console's options.
-FAMILIES = {"system", "serif"}
+# 0.2.3 adds the technical legend family (DIN Alternate).
+FAMILIES = {"system", "serif", "technical"}
 CONSOLE_TYPE = [("a", "Sans legends", "system", "system"), ("b", "Serif legends", "serif", "serif"),
                 ("c", "Serif names, sans numbers", "serif", "system")]
 TYPE_PAGE = ROOT / "docs" / "mockups" / "0.2.0" / "console-type.html"

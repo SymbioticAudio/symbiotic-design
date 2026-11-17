@@ -161,10 +161,31 @@ public struct Relief: Equatable, Sendable {
     public var isNone: Bool { clear }
 }
 
-private func themedLabelFont(_ theme: Theme) -> Font {
-    let t = theme.type.caption
-    let design: Font.Design = theme.style.legendFamily == .serif ? .serif : .default
-    let font = Font.system(size: t.size, weight: .bold, design: design)
+/// The fonts behind `ThemeStyle.LegendFamily.technical`.
+public enum LegendFont {
+    /// The technical legend family: DIN Alternate, which macOS ships in
+    /// /System/Library/Fonts/Supplemental (Bold only).
+    public static let technicalFamily = "DIN Alternate"
+    /// True when this Mac has the technical family; otherwise technical
+    /// legends fall back to the system sans.
+    public static let technicalInstalled = NSFontManager.shared.availableMembers(ofFontFamily: technicalFamily) != nil
+}
+
+/// A legend (a name, section legend, button or menu) in the theme's legend
+/// family and label style, at `size` (the caption size by default) and
+/// `weight`. The technical family has one weight, so `weight` applies only
+/// to the system sans and serif.
+public func themedLabelFont(_ theme: Theme, size: CGFloat? = nil, weight: Font.Weight = .bold) -> Font {
+    let size = size ?? theme.type.caption.size
+    let font: Font
+    switch theme.style.legendFamily {
+    case .technical where LegendFont.technicalInstalled:
+        font = .custom(LegendFont.technicalFamily, fixedSize: size)
+    case .serif:
+        font = .system(size: size, weight: weight, design: .serif)
+    case .system, .technical:
+        font = .system(size: size, weight: weight, design: .default)
+    }
     return theme.style.labels == .condensedCaps ? font.width(.condensed) : font
 }
 

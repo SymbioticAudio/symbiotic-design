@@ -343,7 +343,7 @@ STYLES = {
     "classic-light": ["plain", "system", "system", "rounded", "plain", "plain", "outlined", "bar"],
     "studio-dark": ["plain", "system", "system", "rounded", "plain", "plain", "outlined", "bar"],
     "flat": ["lowercase", "system", "system", "square", "plain", "plain", "flush", "tile"],
-    "console": ["caps", "system", "system", "rounded", "banded", "knurled", "ridged", "bar"],
+    "console": ["caps", "technical", "system", "rounded", "banded", "knurled", "ridged", "bar"],
     "symbiotic": ["condensedCaps", "system", "system", "square", "plain", "plain", "outlined", "bar"],
     "eg13": ["condensedCaps", "system", "system", "rounded", "plain", "plain", "outlined", "bar"],
 }
@@ -477,6 +477,18 @@ class RepositoryTokens(unittest.TestCase):
     def test_symbiotic_is_not_the_default_light_theme(self):
         lights = [th["id"] for th in self.data["themes"] if th["appearance"] == "light"]
         self.assertEqual(lights[0], "classic-light")
+
+
+
+class ShippedStyles(unittest.TestCase):
+    def test_console_legends_are_technical(self):
+        """0.2.3 (owner, 2026-11-16): Console's legends in the technical family (DIN Alternate)."""
+        d = t.load(ROOT / "tokens" / "tokens.json")
+        self.assertEqual(d["styles"]["legendFamily"]["values"], ["system", "serif", "technical"])
+        self.assertEqual(d["styles"]["numberFamily"]["values"], ["system", "serif"])
+        families = {th["id"]: th["style"]["legendFamily"] for th in d["themes"]}
+        self.assertEqual(families.pop("console"), "technical")
+        self.assertEqual(set(families.values()), {"system"})
 
 
 if __name__ == "__main__":

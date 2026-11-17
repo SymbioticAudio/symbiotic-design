@@ -54,7 +54,11 @@ import Testing
     @Test func styleAndTheG1GroupsReadAsTyped() {
         #expect(Theme.symbiotic.style.labels == .condensedCaps && Theme.eg13.style.labels == .condensedCaps)
         #expect(Theme.symbiotic.type.label.weight == .bold)
-        #expect(Theme.console.style.legendFamily == .system && Theme.console.style.numberFamily == .system)
+        // 0.2.3 (owner, 2026-11-16): Console's legends in the technical family; its numbers stay sans.
+        #expect(Theme.console.style.legendFamily == .technical && Theme.console.style.numberFamily == .system)
+        #expect(ThemeStyle.LegendFamily.allCases.map(\.rawValue) == ["system", "serif", "technical"])
+        #expect(ThemeStyle.NumberFamily.allCases.map(\.rawValue) == ["system", "serif"])
+        for t in Theme.all where t.id != "console" { #expect(t.style.legendFamily == .system, "\(t.id)") }
         #expect(Theme.console.style.knobSkirt == .knurled && Theme.console.style.panelBands == .banded)
         #expect(Theme.console.style.capStyle == .ridged && Theme.console.knobFinish == .shaded)
         #expect(Theme.flat.style.tile == .tile && Theme.flat.style.corners == .square)
