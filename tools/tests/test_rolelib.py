@@ -225,6 +225,49 @@ class Sp7Roles(unittest.TestCase):
             self.assertIn(f"`{rid}`", brief)
 
 
+VIZDAW_S88_ROLES = {
+    "track.audio": "track-audio", "track.instrument": "instrument", "track.midi": "midi-plug",
+    "tool.modify": "modify", "app.co-producer": "co-producer", "settings.editing": "editing",
+    "settings.recording": "recording", "settings.automation": "automation", "settings.plugins": "plug",
+    "record.overdub": "overdub", "record.replace": "replace", "view.follow": "follow",
+    "monitor.auto": "monitor-auto", "monitor.off": "monitor-off", "transport.loop-range": "loop-range",
+    "tempo.insert": "tempo-insert", "meter.insert": "meter-insert", "editor.exact": "exact",
+    "lane.bend": "bend", "lane.expression": "expression", "lane.keyboard": "keyboard-vertical",
+    "lane.tracks": "tracks", "view.open-window": "open-window", "view.fit": "fit",
+    "list.columns": "columns", "list.insert": "list-insert", "tool.select": "select",
+    "sequence.new": "sequence-new", "mixer.add-bus": "bus-add", "mixer.instruments": "instrument",
+    "shape.straight": "shape-straight", "shape.curved": "shape-curved", "shape.flat": "shape-flat",
+    "shape.free": "shape-free", "shape.random": "shape-random", "shape.oscillator": "shape-oscillator",
+    "curve.straight": "curve-straight", "curve.ease-in": "curve-ease-in", "curve.ease-out": "curve-ease-out",
+    "curve.s-curve": "curve-s", "wave.sine": "wave-sine", "wave.square": "wave-square",
+    "wave.triangle": "wave-triangle", "wave.saw": "wave-saw",
+}
+
+
+class VizdawBriefRoles(unittest.TestCase):
+    """VizDAW's icon brief against 0.2.3: roles it borrowed or showed as text."""
+
+    def setUp(self):
+        self.by_id = {x["id"]: x for x in json.loads((ROOT / "icons" / "roles.json").read_text(encoding="utf-8"))["roles"]}
+        self.standard = {x["id"] for x in json.loads((ROOT / "icons" / "standard.json").read_text(encoding="utf-8"))}
+
+    def test_roles_exist_with_their_standard_icons(self):
+        self.assertEqual(len(VIZDAW_S88_ROLES), 44)
+        for rid, icon in VIZDAW_S88_ROLES.items():
+            role = self.by_id[rid]
+            self.assertEqual(role["standard"], icon, rid)
+            self.assertIn(icon, self.standard, rid)
+            self.assertNotIn("brand", role, rid)
+
+    def test_no_role_borrows_another_subject(self):
+        """The borrowed pairs from the brief now draw different icons."""
+        for new, old in {"track.audio": "input.audio", "track.instrument": "slot.source",
+                         "track.midi": "control.midi-learn", "app.co-producer": "control.link",
+                         "settings.editing": "tool.pencil", "settings.recording": "transport.record",
+                         "settings.automation": "editor.envelope", "settings.plugins": "mixer.eq"}.items():
+            self.assertNotEqual(self.by_id[new]["standard"], self.by_id[old]["standard"], new)
+
+
 class AngularRoles(unittest.TestCase):
     """0.2.1: an optional 'angular' icon per role (icons/angular/)."""
 

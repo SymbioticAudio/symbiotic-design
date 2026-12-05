@@ -122,6 +122,49 @@ public enum StandardIcon: String, Sendable, Hashable, CaseIterable {
     case surfaces = "surfaces"
     case appearance = "appearance"
     case eq = "eq"
+    case trackAudio = "track-audio"
+    case instrument = "instrument"
+    case midiPlug = "midi-plug"
+    case modify = "modify"
+    case coProducer = "co-producer"
+    case editing = "editing"
+    case recording = "recording"
+    case automation = "automation"
+    case plug = "plug"
+    case overdub = "overdub"
+    case replace = "replace"
+    case follow = "follow"
+    case monitorAuto = "monitor-auto"
+    case monitorOff = "monitor-off"
+    case loopRange = "loop-range"
+    case tempoInsert = "tempo-insert"
+    case meterInsert = "meter-insert"
+    case exact = "exact"
+    case bend = "bend"
+    case expression = "expression"
+    case keyboardVertical = "keyboard-vertical"
+    case tracks = "tracks"
+    case openWindow = "open-window"
+    case fit = "fit"
+    case columns = "columns"
+    case listInsert = "list-insert"
+    case select = "select"
+    case sequenceNew = "sequence-new"
+    case busAdd = "bus-add"
+    case shapeStraight = "shape-straight"
+    case shapeCurved = "shape-curved"
+    case shapeFlat = "shape-flat"
+    case shapeFree = "shape-free"
+    case shapeRandom = "shape-random"
+    case shapeOscillator = "shape-oscillator"
+    case curveStraight = "curve-straight"
+    case curveEaseIn = "curve-ease-in"
+    case curveEaseOut = "curve-ease-out"
+    case curveS = "curve-s"
+    case waveSine = "wave-sine"
+    case waveSquare = "wave-square"
+    case waveTriangle = "wave-triangle"
+    case waveSaw = "wave-saw"
 
     /// The icon on its 24-unit grid.
     public var drawing: IconDrawing {
@@ -244,6 +287,49 @@ public enum StandardIcon: String, Sendable, Hashable, CaseIterable {
         case .surfaces: return StandardIconDrawings.surfaces
         case .appearance: return StandardIconDrawings.appearance
         case .eq: return StandardIconDrawings.eq
+        case .trackAudio: return StandardIconDrawings.trackAudio
+        case .instrument: return StandardIconDrawings.instrument
+        case .midiPlug: return StandardIconDrawings.midiPlug
+        case .modify: return StandardIconDrawings.modify
+        case .coProducer: return StandardIconDrawings.coProducer
+        case .editing: return StandardIconDrawings.editing
+        case .recording: return StandardIconDrawings.recording
+        case .automation: return StandardIconDrawings.automation
+        case .plug: return StandardIconDrawings.plug
+        case .overdub: return StandardIconDrawings.overdub
+        case .replace: return StandardIconDrawings.replace
+        case .follow: return StandardIconDrawings.follow
+        case .monitorAuto: return StandardIconDrawings.monitorAuto
+        case .monitorOff: return StandardIconDrawings.monitorOff
+        case .loopRange: return StandardIconDrawings.loopRange
+        case .tempoInsert: return StandardIconDrawings.tempoInsert
+        case .meterInsert: return StandardIconDrawings.meterInsert
+        case .exact: return StandardIconDrawings.exact
+        case .bend: return StandardIconDrawings.bend
+        case .expression: return StandardIconDrawings.expression
+        case .keyboardVertical: return StandardIconDrawings.keyboardVertical
+        case .tracks: return StandardIconDrawings.tracks
+        case .openWindow: return StandardIconDrawings.openWindow
+        case .fit: return StandardIconDrawings.fit
+        case .columns: return StandardIconDrawings.columns
+        case .listInsert: return StandardIconDrawings.listInsert
+        case .select: return StandardIconDrawings.select
+        case .sequenceNew: return StandardIconDrawings.sequenceNew
+        case .busAdd: return StandardIconDrawings.busAdd
+        case .shapeStraight: return StandardIconDrawings.shapeStraight
+        case .shapeCurved: return StandardIconDrawings.shapeCurved
+        case .shapeFlat: return StandardIconDrawings.shapeFlat
+        case .shapeFree: return StandardIconDrawings.shapeFree
+        case .shapeRandom: return StandardIconDrawings.shapeRandom
+        case .shapeOscillator: return StandardIconDrawings.shapeOscillator
+        case .curveStraight: return StandardIconDrawings.curveStraight
+        case .curveEaseIn: return StandardIconDrawings.curveEaseIn
+        case .curveEaseOut: return StandardIconDrawings.curveEaseOut
+        case .curveS: return StandardIconDrawings.curveS
+        case .waveSine: return StandardIconDrawings.waveSine
+        case .waveSquare: return StandardIconDrawings.waveSquare
+        case .waveTriangle: return StandardIconDrawings.waveTriangle
+        case .waveSaw: return StandardIconDrawings.waveSaw
         }
     }
 }
@@ -945,5 +1031,291 @@ enum StandardIconDrawings {
         IconShape(paint: .fillAndStroke, weight: 1, cap: .butt, join: .miter, ops: [.move(8.1, 14.52), .curve(8.1, 15.3484, 7.4284, 16.02, 6.6, 16.02), .curve(5.7716, 16.02, 5.1, 15.3484, 5.1, 14.52), .curve(5.1, 13.6916, 5.7716, 13.02, 6.6, 13.02), .curve(7.4284, 13.02, 8.1, 13.6916, 8.1, 14.52), .close]),
         IconShape(paint: .fillAndStroke, weight: 1, cap: .butt, join: .miter, ops: [.move(13.5, 8.75), .curve(13.5, 9.5784, 12.8284, 10.25, 12, 10.25), .curve(11.1716, 10.25, 10.5, 9.5784, 10.5, 8.75), .curve(10.5, 7.9216, 11.1716, 7.25, 12, 7.25), .curve(12.8284, 7.25, 13.5, 7.9216, 13.5, 8.75), .close]),
         IconShape(paint: .fillAndStroke, weight: 1, cap: .butt, join: .miter, ops: [.move(18.9, 14.52), .curve(18.9, 15.3484, 18.2284, 16.02, 17.4, 16.02), .curve(16.5716, 16.02, 15.9, 15.3484, 15.9, 14.52), .curve(15.9, 13.6916, 16.5716, 13.02, 17.4, 13.02), .curve(18.2284, 13.02, 18.9, 13.6916, 18.9, 14.52), .close]),
+    ])
+    /// track-audio
+    static let trackAudio: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(5.5, 10.4), .line(5.5, 13.6)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(8.1, 7.2), .line(8.1, 16.8)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(10.7, 4.6), .line(10.7, 19.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(13.3, 8), .line(13.3, 16)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(15.9, 5.8), .line(15.9, 18.2)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(18.5, 9.6), .line(18.5, 14.4)]),
+    ])
+    /// instrument
+    static let instrument: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(3.6, 5), .line(20.4, 5), .line(20.4, 19), .line(3.6, 19), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(3.6, 11.4), .line(20.4, 11.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(8.8, 8.2), .curve(8.8, 8.9732, 8.1732, 9.6, 7.4, 9.6), .curve(6.6268, 9.6, 6, 8.9732, 6, 8.2), .curve(6, 7.4268, 6.6268, 6.8, 7.4, 6.8), .curve(8.1732, 6.8, 8.8, 7.4268, 8.8, 8.2), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(13, 8.2), .curve(13, 8.9732, 12.3732, 9.6, 11.6, 9.6), .curve(10.8268, 9.6, 10.2, 8.9732, 10.2, 8.2), .curve(10.2, 7.4268, 10.8268, 6.8, 11.6, 6.8), .curve(12.3732, 6.8, 13, 7.4268, 13, 8.2), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(14.8, 8.2), .line(18.2, 8.2)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(7.8, 11.4), .line(7.8, 19)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(12, 11.4), .line(12, 19)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(16.2, 11.4), .line(16.2, 19)]),
+        IconShape(paint: .fillAndStroke, weight: 1, cap: .butt, join: .miter, ops: [.move(6.7, 11.4), .line(8.9, 11.4), .line(8.9, 15.6), .line(6.7, 15.6), .close]),
+        IconShape(paint: .fillAndStroke, weight: 1, cap: .butt, join: .miter, ops: [.move(10.9, 11.4), .line(13.1, 11.4), .line(13.1, 15.6), .line(10.9, 15.6), .close]),
+        IconShape(paint: .fillAndStroke, weight: 1, cap: .butt, join: .miter, ops: [.move(15.1, 11.4), .line(17.3, 11.4), .line(17.3, 15.6), .line(15.1, 15.6), .close]),
+    ])
+    /// midi-plug
+    static let midiPlug: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(17.8, 10.4), .curve(17.8, 13.6033, 15.2033, 16.2, 12, 16.2), .curve(8.7967, 16.2, 6.2, 13.6033, 6.2, 10.4), .curve(6.2, 7.1967, 8.7967, 4.6, 12, 4.6), .curve(15.2033, 4.6, 17.8, 7.1967, 17.8, 10.4), .close]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(9.7, 10.7), .curve(9.7, 11.1418, 9.3418, 11.5, 8.9, 11.5), .curve(8.4582, 11.5, 8.1, 11.1418, 8.1, 10.7), .curve(8.1, 10.2582, 8.4582, 9.9, 8.9, 9.9), .curve(9.3418, 9.9, 9.7, 10.2582, 9.7, 10.7), .close]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(10.61, 8.5), .curve(10.61, 8.9418, 10.2518, 9.3, 9.81, 9.3), .curve(9.3682, 9.3, 9.01, 8.9418, 9.01, 8.5), .curve(9.01, 8.0582, 9.3682, 7.7, 9.81, 7.7), .curve(10.2518, 7.7, 10.61, 8.0582, 10.61, 8.5), .close]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(12.8, 7.6), .curve(12.8, 8.0418, 12.4418, 8.4, 12, 8.4), .curve(11.5582, 8.4, 11.2, 8.0418, 11.2, 7.6), .curve(11.2, 7.1582, 11.5582, 6.8, 12, 6.8), .curve(12.4418, 6.8, 12.8, 7.1582, 12.8, 7.6), .close]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(14.99, 8.5), .curve(14.99, 8.9418, 14.6318, 9.3, 14.19, 9.3), .curve(13.7482, 9.3, 13.39, 8.9418, 13.39, 8.5), .curve(13.39, 8.0582, 13.7482, 7.7, 14.19, 7.7), .curve(14.6318, 7.7, 14.99, 8.0582, 14.99, 8.5), .close]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(15.9, 10.7), .curve(15.9, 11.1418, 15.5418, 11.5, 15.1, 11.5), .curve(14.6582, 11.5, 14.3, 11.1418, 14.3, 10.7), .curve(14.3, 10.2582, 14.6582, 9.9, 15.1, 9.9), .curve(15.5418, 9.9, 15.9, 10.2582, 15.9, 10.7), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(10.4, 15.98), .line(10.4, 19.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(13.6, 15.98), .line(13.6, 19.4)]),
+    ])
+    /// modify
+    static let modify: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 18.8), .line(14, 18.8)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(6.4, 18.8), .line(6.4, 12)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(9.4, 18.8), .line(9.4, 8.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(12.4, 18.8), .line(12.4, 10.8)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(17.4, 5.6), .line(17.4, 18.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(15.2, 7.4), .line(17.4, 5.2), .line(19.6, 7.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(15.2, 16.6), .line(17.4, 18.8), .line(19.6, 16.6)]),
+    ])
+    /// co-producer
+    static let coProducer: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(11.8, 8.4), .curve(11.8, 9.9464, 10.5464, 11.2, 9, 11.2), .curve(7.4536, 11.2, 6.2, 9.9464, 6.2, 8.4), .curve(6.2, 6.8536, 7.4536, 5.6, 9, 5.6), .curve(10.5464, 5.6, 11.8, 6.8536, 11.8, 8.4), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(3.8, 18.6), .curve(3.8, 15.7281, 6.1281, 13.4, 9, 13.4), .curve(11.8719, 13.4, 14.2, 15.7281, 14.2, 18.6), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(14.71, 6.14), .curve(15.7522, 5.6924, 16.9642, 5.972, 17.7049, 6.831), .curve(18.4457, 7.6899, 18.5442, 8.9298, 17.9483, 9.8949), .curve(17.3525, 10.86, 16.1997, 11.3275, 15.1, 11.05)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(16.4, 13.4), .curve(17.6403, 13.482, 18.7807, 14.1092, 19.5141, 15.1128), .curve(20.2475, 16.1164, 20.4987, 17.3934, 20.2, 18.6), .line(16.6, 18.6)]),
+    ])
+    /// editing
+    static let editing: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 8.6), .line(19.4, 8.6), .line(19.4, 15.4), .line(4.6, 15.4), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(12, 7.4), .line(12, 19.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(9.8, 4.6), .line(14.2, 4.6), .line(12, 7.4), .close]),
+    ])
+    /// recording
+    static let recording: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(19.8, 12), .curve(19.8, 16.3078, 16.3078, 19.8, 12, 19.8), .curve(7.6922, 19.8, 4.2, 16.3078, 4.2, 12), .curve(4.2, 7.6922, 7.6922, 4.2, 12, 4.2), .curve(16.3078, 4.2, 19.8, 7.6922, 19.8, 12), .close]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(15.6, 12), .curve(15.6, 13.9882, 13.9882, 15.6, 12, 15.6), .curve(10.0118, 15.6, 8.4, 13.9882, 8.4, 12), .curve(8.4, 10.0118, 10.0118, 8.4, 12, 8.4), .curve(13.9882, 8.4, 15.6, 10.0118, 15.6, 12), .close]),
+    ])
+    /// automation
+    static let automation: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 16.7), .line(9, 8.7), .line(15, 13.9), .line(19.4, 7.3)]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(8, 7.7), .line(10, 7.7), .line(10, 9.7), .line(8, 9.7), .close]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(14, 12.9), .line(16, 12.9), .line(16, 14.9), .line(14, 14.9), .close]),
+    ])
+    /// plug
+    static let plug: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(9.6, 4.6), .line(9.6, 8.2)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(14.4, 4.6), .line(14.4, 8.2)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(7.2, 8.2), .line(16.8, 8.2), .line(16.8, 12.2), .line(13.6, 15.4), .line(10.4, 15.4), .line(7.2, 12.2), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(12, 15.4), .line(12, 19.4)]),
+    ])
+    /// overdub
+    static let overdub: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(11, 12), .curve(11, 13.8778, 9.4778, 15.4, 7.6, 15.4), .curve(5.7222, 15.4, 4.2, 13.8778, 4.2, 12), .curve(4.2, 10.1222, 5.7222, 8.6, 7.6, 8.6), .curve(9.4778, 8.6, 11, 10.1222, 11, 12), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(15.8, 8.4), .line(15.8, 15.6)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(12.2, 12), .line(19.4, 12)]),
+    ])
+    /// replace
+    static let replace: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(11, 12), .curve(11, 13.8778, 9.4778, 15.4, 7.6, 15.4), .curve(5.7222, 15.4, 4.2, 13.8778, 4.2, 12), .curve(4.2, 10.1222, 5.7222, 8.6, 7.6, 8.6), .curve(9.4778, 8.6, 11, 10.1222, 11, 12), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(12.8, 9.6), .line(19.4, 9.6)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(17.4, 7.6), .line(19.4, 9.6), .line(17.4, 11.6)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(12.8, 14.4), .line(19.4, 14.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(14.8, 12.4), .line(12.8, 14.4), .line(14.8, 16.4)]),
+    ])
+    /// follow
+    static let follow: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 4.6), .line(8.6, 4.6), .line(6.6, 7.2), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(6.6, 7.2), .line(6.6, 19.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(9.4, 12.6), .line(19.2, 12.6)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(16.4, 9.8), .line(19.2, 12.6), .line(16.4, 15.4)]),
+    ])
+    /// monitor-auto
+    static let monitorAuto: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 9.6), .line(7.4, 9.6), .line(11.2, 5.8), .line(11.2, 18.2), .line(7.4, 14.4), .line(4.6, 14.4), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(13.4, 18.2), .line(16.4, 5.8), .line(19.4, 18.2)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(14.47, 13.8), .line(18.33, 13.8)]),
+    ])
+    /// monitor-off
+    static let monitorOff: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 9.6), .line(7.8, 9.6), .line(12, 5.6), .line(12, 18.4), .line(7.8, 14.4), .line(4.6, 14.4), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(14.6, 9.4), .curve(15.3667, 10.046, 15.8091, 10.9975, 15.8091, 12), .curve(15.8091, 13.0025, 15.3667, 13.954, 14.6, 14.6)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(16.6, 6.8), .curve(18.2003, 8.0508, 19.1355, 9.9689, 19.1355, 12), .curve(19.1355, 14.0311, 18.2003, 15.9492, 16.6, 17.2)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 4.6), .line(19.4, 19.4)]),
+    ])
+    /// loop-range
+    static let loopRange: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 8.4), .line(4.6, 5.4), .line(19.4, 5.4), .line(19.4, 8.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(16.6, 14), .curve(16.6045, 16.1569, 15.1096, 18.0273, 13.0048, 18.4985), .curve(10.8999, 18.9696, 8.7504, 17.9149, 7.8349, 15.9619), .curve(6.9194, 14.0089, 7.4839, 11.6821, 9.1925, 10.3656), .curve(10.9011, 9.0492, 13.295, 9.0968, 14.95, 10.48)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(15.2, 8.06), .line(14.95, 10.48), .line(17.37, 10.73)]),
+    ])
+    /// tempo-insert
+    static let tempoInsert: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(7, 4.6), .line(10.2, 4.6), .line(13.2, 16.4), .line(4, 16.4), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(5, 13.2), .line(12.2, 13.2)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(8.2, 13.2), .line(12.4, 6.8)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(17, 13.4), .line(17, 19.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(14, 16.4), .line(20, 16.4)]),
+    ])
+    /// meter-insert
+    static let meterInsert: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(9.6, 9.9), .line(5, 9.9), .line(8.4, 4.9), .line(8.4, 11.3)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(9.6, 17.7), .line(5, 17.7), .line(8.4, 12.7), .line(8.4, 19.1)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(16.2, 9.5), .line(16.2, 15.5)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(13.2, 12.5), .line(19.2, 12.5)]),
+    ])
+    /// exact
+    static let exact: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(17.4, 12), .curve(17.4, 14.9823, 14.9823, 17.4, 12, 17.4), .curve(9.0177, 17.4, 6.6, 14.9823, 6.6, 12), .curve(6.6, 9.0177, 9.0177, 6.6, 12, 6.6), .curve(14.9823, 6.6, 17.4, 9.0177, 17.4, 12), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(12, 4.6), .line(12, 8.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(12, 15.6), .line(12, 19.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 12), .line(8.4, 12)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(15.6, 12), .line(19.4, 12)]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(13, 12), .curve(13, 12.5523, 12.5523, 13, 12, 13), .curve(11.4477, 13, 11, 12.5523, 11, 12), .curve(11, 11.4477, 11.4477, 11, 12, 11), .curve(12.5523, 11, 13, 11.4477, 13, 12), .close]),
+    ])
+    /// bend
+    static let bend: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 16.7), .line(19.4, 16.7)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 16.7), .curve(7.4, 16.7, 8.2, 7.3, 11, 7.3), .curve(13.8, 7.3, 14.6, 16.7, 19.4, 16.7)]),
+    ])
+    /// expression
+    static let expression: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(19.4, 6.6), .line(4.6, 12), .line(19.4, 17.4)]),
+    ])
+    /// keyboard-vertical
+    static let keyboardVertical: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(7.4, 4.6), .line(16.6, 4.6), .line(16.6, 19.4), .line(7.4, 19.4), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(7.4, 8.3), .line(16.6, 8.3)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(7.4, 12), .line(16.6, 12)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(7.4, 15.7), .line(16.6, 15.7)]),
+        IconShape(paint: .fillAndStroke, weight: 1, cap: .butt, join: .miter, ops: [.move(7.4, 7.2), .line(12.2, 7.2), .line(12.2, 9.4), .line(7.4, 9.4), .close]),
+        IconShape(paint: .fillAndStroke, weight: 1, cap: .butt, join: .miter, ops: [.move(7.4, 14.6), .line(12.2, 14.6), .line(12.2, 16.8), .line(7.4, 16.8), .close]),
+    ])
+    /// tracks
+    static let tracks: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 5.6), .line(11.4, 5.6), .line(11.4, 8.6), .line(4.6, 8.6), .close]),
+        IconShape(paint: .fillAndStroke, weight: 1, cap: .butt, join: .miter, ops: [.move(8.4, 10.5), .line(19.4, 10.5), .line(19.4, 13.5), .line(8.4, 13.5), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(6.4, 15.4), .line(15.6, 15.4), .line(15.6, 18.4), .line(6.4, 18.4), .close]),
+    ])
+    /// open-window
+    static let openWindow: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(11, 5), .line(5, 5), .line(5, 19), .line(19, 19), .line(19, 13)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(11.6, 12.4), .line(18.8, 5.2)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(14.2, 5), .line(19, 5), .line(19, 9.8)]),
+    ])
+    /// fit
+    static let fit: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 6), .line(4.6, 18)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(19.4, 6), .line(19.4, 18)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(7, 12), .line(17, 12)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(9.4, 9.6), .line(7, 12), .line(9.4, 14.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(14.6, 9.6), .line(17, 12), .line(14.6, 14.4)]),
+    ])
+    /// columns
+    static let columns: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 5), .line(19.4, 5), .line(19.4, 19), .line(4.6, 19), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 8.8), .line(19.4, 8.8)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(9.53, 5), .line(9.53, 19)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(14.47, 5), .line(14.47, 19)]),
+    ])
+    /// list-insert
+    static let listInsert: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 6), .line(19.4, 6)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 18), .line(19.4, 18)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(7, 9.6), .line(7, 14.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 12), .line(9.4, 12)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(11.8, 12), .line(19.4, 12)]),
+    ])
+    /// select
+    static let select: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .fillAndStroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 5.4), .line(8.2, 5.4), .line(8.2, 9), .line(4.6, 9), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(10.6, 7.2), .line(19.4, 7.2)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 10.2), .line(8.2, 10.2), .line(8.2, 13.8), .line(4.6, 13.8), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(10.6, 12), .line(19.4, 12)]),
+        IconShape(paint: .fillAndStroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 15), .line(8.2, 15), .line(8.2, 18.6), .line(4.6, 18.6), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(10.6, 16.8), .line(19.4, 16.8)]),
+    ])
+    /// sequence-new
+    static let sequenceNew: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(5, 5.1), .line(13.8, 5.1), .line(13.8, 8.5), .line(5, 8.5), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(8.6, 10.5), .line(17, 10.5), .line(17, 13.9), .line(8.6, 13.9), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(17, 14.9), .line(17, 18.9)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(15, 16.9), .line(19, 16.9)]),
+    ])
+    /// bus-add
+    static let busAdd: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(5, 4.6), .line(5, 10.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(9.6, 4.6), .line(9.6, 10.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(14.2, 4.6), .line(14.2, 10.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.4, 10.4), .line(14.8, 10.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(9.6, 10.4), .line(9.6, 19.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(16.6, 13.4), .line(16.6, 19.4)]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(13.6, 16.4), .line(19.6, 16.4)]),
+    ])
+    /// shape-straight
+    static let shapeStraight: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(5.6, 17.4), .line(18.4, 6.6)]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(7, 17.4), .curve(7, 18.1732, 6.3732, 18.8, 5.6, 18.8), .curve(4.8268, 18.8, 4.2, 18.1732, 4.2, 17.4), .curve(4.2, 16.6268, 4.8268, 16, 5.6, 16), .curve(6.3732, 16, 7, 16.6268, 7, 17.4), .close]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(19.8, 6.6), .curve(19.8, 7.3732, 19.1732, 8, 18.4, 8), .curve(17.6268, 8, 17, 7.3732, 17, 6.6), .curve(17, 5.8268, 17.6268, 5.2, 18.4, 5.2), .curve(19.1732, 5.2, 19.8, 5.8268, 19.8, 6.6), .close]),
+    ])
+    /// shape-curved
+    static let shapeCurved: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(5.6, 17.4), .curve(5.6, 10.4, 11.4, 6.6, 18.4, 6.6)]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(7, 17.4), .curve(7, 18.1732, 6.3732, 18.8, 5.6, 18.8), .curve(4.8268, 18.8, 4.2, 18.1732, 4.2, 17.4), .curve(4.2, 16.6268, 4.8268, 16, 5.6, 16), .curve(6.3732, 16, 7, 16.6268, 7, 17.4), .close]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(19.8, 6.6), .curve(19.8, 7.3732, 19.1732, 8, 18.4, 8), .curve(17.6268, 8, 17, 7.3732, 17, 6.6), .curve(17, 5.8268, 17.6268, 5.2, 18.4, 5.2), .curve(19.1732, 5.2, 19.8, 5.8268, 19.8, 6.6), .close]),
+    ])
+    /// shape-flat
+    static let shapeFlat: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(5.6, 12), .line(18.4, 12)]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(7, 12), .curve(7, 12.7732, 6.3732, 13.4, 5.6, 13.4), .curve(4.8268, 13.4, 4.2, 12.7732, 4.2, 12), .curve(4.2, 11.2268, 4.8268, 10.6, 5.6, 10.6), .curve(6.3732, 10.6, 7, 11.2268, 7, 12), .close]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(19.8, 12), .curve(19.8, 12.7732, 19.1732, 13.4, 18.4, 13.4), .curve(17.6268, 13.4, 17, 12.7732, 17, 12), .curve(17, 11.2268, 17.6268, 10.6, 18.4, 10.6), .curve(19.1732, 10.6, 19.8, 11.2268, 19.8, 12), .close]),
+    ])
+    /// shape-free
+    static let shapeFree: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(5.6, 15.6), .curve(7.6, 7.4, 9.4, 7.4, 10.8, 12.6), .curve(12.2, 17.8, 14.8, 16.4, 15.6, 11.4), .curve(16.2, 8.4, 17.2, 8.4, 18.4, 8.4)]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(7, 15.6), .curve(7, 16.3732, 6.3732, 17, 5.6, 17), .curve(4.8268, 17, 4.2, 16.3732, 4.2, 15.6), .curve(4.2, 14.8268, 4.8268, 14.2, 5.6, 14.2), .curve(6.3732, 14.2, 7, 14.8268, 7, 15.6), .close]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(19.8, 8.4), .curve(19.8, 9.1732, 19.1732, 9.8, 18.4, 9.8), .curve(17.6268, 9.8, 17, 9.1732, 17, 8.4), .curve(17, 7.6268, 17.6268, 7, 18.4, 7), .curve(19.1732, 7, 19.8, 7.6268, 19.8, 8.4), .close]),
+    ])
+    /// shape-random
+    static let shapeRandom: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(5.6, 14.1), .line(8.16, 14.1), .line(8.16, 7.3), .line(10.72, 7.3), .line(10.72, 16.7), .line(13.28, 16.7), .line(13.28, 9.5), .line(15.84, 9.5), .line(15.84, 14.9), .line(18.4, 14.9)]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(7, 14.1), .curve(7, 14.8732, 6.3732, 15.5, 5.6, 15.5), .curve(4.8268, 15.5, 4.2, 14.8732, 4.2, 14.1), .curve(4.2, 13.3268, 4.8268, 12.7, 5.6, 12.7), .curve(6.3732, 12.7, 7, 13.3268, 7, 14.1), .close]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(19.8, 14.9), .curve(19.8, 15.6732, 19.1732, 16.3, 18.4, 16.3), .curve(17.6268, 16.3, 17, 15.6732, 17, 14.9), .curve(17, 14.1268, 17.6268, 13.5, 18.4, 13.5), .curve(19.1732, 13.5, 19.8, 14.1268, 19.8, 14.9), .close]),
+    ])
+    /// shape-oscillator
+    static let shapeOscillator: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(5.6, 12), .curve(7.33, 5.97, 10.27, 5.97, 12, 12), .curve(13.73, 18.03, 16.67, 18.03, 18.4, 12)]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(7, 12), .curve(7, 12.7732, 6.3732, 13.4, 5.6, 13.4), .curve(4.8268, 13.4, 4.2, 12.7732, 4.2, 12), .curve(4.2, 11.2268, 4.8268, 10.6, 5.6, 10.6), .curve(6.3732, 10.6, 7, 11.2268, 7, 12), .close]),
+        IconShape(paint: .fill, weight: 1, cap: .butt, join: .miter, ops: [.move(19.8, 12), .curve(19.8, 12.7732, 19.1732, 13.4, 18.4, 13.4), .curve(17.6268, 13.4, 17, 12.7732, 17, 12), .curve(17, 11.2268, 17.6268, 10.6, 18.4, 10.6), .curve(19.1732, 10.6, 19.8, 11.2268, 19.8, 12), .close]),
+    ])
+    /// curve-straight
+    static let curveStraight: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(5, 19), .line(19, 5)]),
+    ])
+    /// curve-ease-in
+    static let curveEaseIn: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(5, 19), .curve(10.88, 19, 19, 5, 19, 5)]),
+    ])
+    /// curve-ease-out
+    static let curveEaseOut: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(5, 19), .curve(5, 19, 13.12, 5, 19, 5)]),
+    ])
+    /// curve-s
+    static let curveS: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(5, 19), .curve(10.88, 19, 13.12, 5, 19, 5)]),
+    ])
+    /// wave-sine
+    static let waveSine: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 12), .curve(6.6, 4.8, 10, 4.8, 12, 12), .curve(14, 19.2, 17.4, 19.2, 19.4, 12)]),
+    ])
+    /// wave-square
+    static let waveSquare: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 12), .line(4.6, 6.6), .line(12, 6.6), .line(12, 17.4), .line(19.4, 17.4), .line(19.4, 12)]),
+    ])
+    /// wave-triangle
+    static let waveTriangle: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 12), .line(8.3, 6.6), .line(15.7, 17.4), .line(19.4, 12)]),
+    ])
+    /// wave-saw
+    static let waveSaw: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(4.6, 17.4), .line(12, 6.6), .line(12, 17.4), .line(19.4, 6.6)]),
     ])
 }

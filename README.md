@@ -18,7 +18,7 @@ VizDAW and EG13: design tokens, icons and a Swift package that draws them.
 
 ## Status
 
-Current release: **0.2.3** (see [Releases](#releases)). Tags are `MAJOR.MINOR.PATCH`.
+Current release: **0.2.4** (see [Releases](#releases)). Tags are `MAJOR.MINOR.PATCH`.
 
 ## Swift package
 
@@ -264,7 +264,7 @@ Automated tests cannot judge looks. Before tagging a release:
   `references.py` and their tests.
 - `icons/` — the glyphs as 24-unit monoline SVGs, their roles
   (`glyphs.json`), the role catalogue (`roles.json`) and a contact sheet.
-- `icons/standard/` — 107 standard icons (transport, edit, app, audio,
+- `icons/standard/` — 161 standard icons (transport, edit, app, audio,
   editor, notation) drawn in the same house style, MIT-licensed; index in
   `icons/standard.json`.
 - `icons/angular/` — 17 angular icons (since 0.2.1), MIT-licensed; index in
@@ -272,6 +272,18 @@ Automated tests cannot judge looks. Before tagging a release:
 - Requests between the app projects are kept in a local, unpublished HANDOFF file.
 
 ## Releases
+
+### 0.2.4
+
+- **44 roles from VizDAW's icon brief, with 43 new standard icons** (161 in
+  all): the track types, Modify and Select, Co-Producer, the Editing,
+  Recording, Automation and Plug-ins settings tabs, overdub and replace,
+  follow, auto and off input monitoring, loop range, tempo and meter inserts,
+  Exact, the Piano Roll lanes, open in window, fit, the List's columns and
+  insert, new sequence, add bus and instruments (`track.instrument` and
+  `mixer.instruments` share `instrument`), and the menu pictures for Strip
+  Chart shapes (`shape.*`), Change Values curves (`curve.*`) and waves
+  (`wave.*`). Each draws its standard icon; none has a brand glyph yet.
 
 ### 0.2.3
 

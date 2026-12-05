@@ -59,4 +59,20 @@ private struct OneRoleProvider: IconProvider {
         let cg = try #require(image.cgImage(forProposedRect: nil, context: nil, hints: nil))
         #expect(IconBitmap.alpha(of: cg).contains { $0 > 128 })
     }
+
+    @Test(arguments: [IconRole.trackAudio, .trackInstrument, .trackMidi, .toolModify, .appCoProducer,
+                      .settingsEditing, .settingsRecording, .settingsAutomation, .settingsPlugins,
+                      .recordOverdub, .recordReplace, .viewFollow, .monitorAuto, .monitorOff,
+                      .transportLoopRange, .tempoInsert, .meterInsert, .editorExact, .laneBend,
+                      .laneExpression, .laneKeyboard, .laneTracks, .viewOpenWindow, .viewFit, .listColumns,
+                      .listInsert, .toolSelect, .sequenceNew, .mixerAddBus, .mixerInstruments,
+                      .shapeStraight, .shapeCurved, .shapeFlat, .shapeFree, .shapeRandom, .shapeOscillator,
+                      .curveStraight, .curveEaseIn, .curveEaseOut, .curveSCurve,
+                      .waveSine, .waveSquare, .waveTriangle, .waveSaw])
+    func vizdawBriefRolesDrawTheirStandardIcons(role: IconRole) throws {
+        let image = NSImage.icon(role, size: 16, theme: .classicLight, resolver: plain)
+        #expect(image.isTemplate)
+        let cg = try #require(image.cgImage(forProposedRect: nil, context: nil, hints: nil))
+        #expect(IconBitmap.alpha(of: cg).contains { $0 > 128 })
+    }
 }

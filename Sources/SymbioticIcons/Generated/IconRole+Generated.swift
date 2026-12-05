@@ -140,6 +140,50 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
     case settingsAppearance = "settings.appearance"
     case statusInfo = "status.info"
     case mixerEq = "mixer.eq"
+    case trackAudio = "track.audio"
+    case trackInstrument = "track.instrument"
+    case trackMidi = "track.midi"
+    case toolModify = "tool.modify"
+    case appCoProducer = "app.co-producer"
+    case settingsEditing = "settings.editing"
+    case settingsRecording = "settings.recording"
+    case settingsAutomation = "settings.automation"
+    case settingsPlugins = "settings.plugins"
+    case recordOverdub = "record.overdub"
+    case recordReplace = "record.replace"
+    case viewFollow = "view.follow"
+    case monitorAuto = "monitor.auto"
+    case monitorOff = "monitor.off"
+    case transportLoopRange = "transport.loop-range"
+    case tempoInsert = "tempo.insert"
+    case meterInsert = "meter.insert"
+    case editorExact = "editor.exact"
+    case laneBend = "lane.bend"
+    case laneExpression = "lane.expression"
+    case laneKeyboard = "lane.keyboard"
+    case laneTracks = "lane.tracks"
+    case viewOpenWindow = "view.open-window"
+    case viewFit = "view.fit"
+    case listColumns = "list.columns"
+    case listInsert = "list.insert"
+    case toolSelect = "tool.select"
+    case sequenceNew = "sequence.new"
+    case mixerAddBus = "mixer.add-bus"
+    case mixerInstruments = "mixer.instruments"
+    case shapeStraight = "shape.straight"
+    case shapeCurved = "shape.curved"
+    case shapeFlat = "shape.flat"
+    case shapeFree = "shape.free"
+    case shapeRandom = "shape.random"
+    case shapeOscillator = "shape.oscillator"
+    case curveStraight = "curve.straight"
+    case curveEaseIn = "curve.ease-in"
+    case curveEaseOut = "curve.ease-out"
+    case curveSCurve = "curve.s-curve"
+    case waveSine = "wave.sine"
+    case waveSquare = "wave.square"
+    case waveTriangle = "wave.triangle"
+    case waveSaw = "wave.saw"
     case brandLogo = "brand.logo"
 
     /// The default accessibility label.
@@ -281,6 +325,50 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
         case .settingsAppearance: return "Appearance settings"
         case .statusInfo: return "Information"
         case .mixerEq: return "EQ"
+        case .trackAudio: return "Audio track"
+        case .trackInstrument: return "Instrument track"
+        case .trackMidi: return "MIDI track"
+        case .toolModify: return "Modify"
+        case .appCoProducer: return "Co-Producer"
+        case .settingsEditing: return "Editing settings"
+        case .settingsRecording: return "Recording settings"
+        case .settingsAutomation: return "Automation settings"
+        case .settingsPlugins: return "Plug-in settings"
+        case .recordOverdub: return "Overdub"
+        case .recordReplace: return "Replace"
+        case .viewFollow: return "Follow playhead"
+        case .monitorAuto: return "Auto input monitoring"
+        case .monitorOff: return "Input monitoring off"
+        case .transportLoopRange: return "Loop range"
+        case .tempoInsert: return "Insert tempo change"
+        case .meterInsert: return "Insert meter change"
+        case .editorExact: return "Exact"
+        case .laneBend: return "Bend lane"
+        case .laneExpression: return "Expression lane"
+        case .laneKeyboard: return "Keyboard lane"
+        case .laneTracks: return "Other tracks"
+        case .viewOpenWindow: return "Open in window"
+        case .viewFit: return "Fit"
+        case .listColumns: return "Columns"
+        case .listInsert: return "Insert"
+        case .toolSelect: return "Select"
+        case .sequenceNew: return "New sequence"
+        case .mixerAddBus: return "Add bus"
+        case .mixerInstruments: return "Instruments"
+        case .shapeStraight: return "Straight shape"
+        case .shapeCurved: return "Curved shape"
+        case .shapeFlat: return "Flat shape"
+        case .shapeFree: return "Free shape"
+        case .shapeRandom: return "Random shape"
+        case .shapeOscillator: return "Oscillator shape"
+        case .curveStraight: return "Straight curve"
+        case .curveEaseIn: return "Ease in"
+        case .curveEaseOut: return "Ease out"
+        case .curveSCurve: return "S-curve"
+        case .waveSine: return "Sine"
+        case .waveSquare: return "Square"
+        case .waveTriangle: return "Triangle"
+        case .waveSaw: return "Saw"
         case .brandLogo: return "SymbioticAudio"
         }
     }
@@ -424,6 +512,50 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
         case .settingsAppearance: return .appearance
         case .statusInfo: return .info
         case .mixerEq: return .eq
+        case .trackAudio: return .trackAudio
+        case .trackInstrument: return .instrument
+        case .trackMidi: return .midiPlug
+        case .toolModify: return .modify
+        case .appCoProducer: return .coProducer
+        case .settingsEditing: return .editing
+        case .settingsRecording: return .recording
+        case .settingsAutomation: return .automation
+        case .settingsPlugins: return .plug
+        case .recordOverdub: return .overdub
+        case .recordReplace: return .replace
+        case .viewFollow: return .follow
+        case .monitorAuto: return .monitorAuto
+        case .monitorOff: return .monitorOff
+        case .transportLoopRange: return .loopRange
+        case .tempoInsert: return .tempoInsert
+        case .meterInsert: return .meterInsert
+        case .editorExact: return .exact
+        case .laneBend: return .bend
+        case .laneExpression: return .expression
+        case .laneKeyboard: return .keyboardVertical
+        case .laneTracks: return .tracks
+        case .viewOpenWindow: return .openWindow
+        case .viewFit: return .fit
+        case .listColumns: return .columns
+        case .listInsert: return .listInsert
+        case .toolSelect: return .select
+        case .sequenceNew: return .sequenceNew
+        case .mixerAddBus: return .busAdd
+        case .mixerInstruments: return .instrument
+        case .shapeStraight: return .shapeStraight
+        case .shapeCurved: return .shapeCurved
+        case .shapeFlat: return .shapeFlat
+        case .shapeFree: return .shapeFree
+        case .shapeRandom: return .shapeRandom
+        case .shapeOscillator: return .shapeOscillator
+        case .curveStraight: return .curveStraight
+        case .curveEaseIn: return .curveEaseIn
+        case .curveEaseOut: return .curveEaseOut
+        case .curveSCurve: return .curveS
+        case .waveSine: return .waveSine
+        case .waveSquare: return .waveSquare
+        case .waveTriangle: return .waveTriangle
+        case .waveSaw: return .waveSaw
         case .brandLogo: return nil
         }
     }
@@ -568,6 +700,50 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
         case .settingsAppearance: return nil
         case .statusInfo: return nil
         case .mixerEq: return nil
+        case .trackAudio: return nil
+        case .trackInstrument: return nil
+        case .trackMidi: return nil
+        case .toolModify: return nil
+        case .appCoProducer: return nil
+        case .settingsEditing: return nil
+        case .settingsRecording: return nil
+        case .settingsAutomation: return nil
+        case .settingsPlugins: return nil
+        case .recordOverdub: return nil
+        case .recordReplace: return nil
+        case .viewFollow: return nil
+        case .monitorAuto: return nil
+        case .monitorOff: return nil
+        case .transportLoopRange: return nil
+        case .tempoInsert: return nil
+        case .meterInsert: return nil
+        case .editorExact: return nil
+        case .laneBend: return nil
+        case .laneExpression: return nil
+        case .laneKeyboard: return nil
+        case .laneTracks: return nil
+        case .viewOpenWindow: return nil
+        case .viewFit: return nil
+        case .listColumns: return nil
+        case .listInsert: return nil
+        case .toolSelect: return nil
+        case .sequenceNew: return nil
+        case .mixerAddBus: return nil
+        case .mixerInstruments: return nil
+        case .shapeStraight: return nil
+        case .shapeCurved: return nil
+        case .shapeFlat: return nil
+        case .shapeFree: return nil
+        case .shapeRandom: return nil
+        case .shapeOscillator: return nil
+        case .curveStraight: return nil
+        case .curveEaseIn: return nil
+        case .curveEaseOut: return nil
+        case .curveSCurve: return nil
+        case .waveSine: return nil
+        case .waveSquare: return nil
+        case .waveTriangle: return nil
+        case .waveSaw: return nil
         case .brandLogo: return nil
         }
     }

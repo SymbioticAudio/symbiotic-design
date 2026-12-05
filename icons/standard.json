@@ -706,5 +706,263 @@
     "name": "EQ",
     "category": "audio",
     "description": "Curve over three band dots"
+  },
+  {
+    "id": "track-audio",
+    "name": "Audio track",
+    "category": "editor",
+    "description": "Waveform: six vertical bars mirrored about the centre line"
+  },
+  {
+    "id": "instrument",
+    "name": "Instrument",
+    "category": "editor",
+    "description": "Synthesiser: two knobs above a short keyboard"
+  },
+  {
+    "id": "midi-plug",
+    "name": "MIDI",
+    "category": "editor",
+    "description": "Five-pin DIN plug seen face-on, with its cable leaving downward"
+  },
+  {
+    "id": "modify",
+    "name": "Modify",
+    "category": "edit",
+    "description": "Bars of a strip chart with a two-headed vertical arrow: change the values"
+  },
+  {
+    "id": "co-producer",
+    "name": "Co-producer",
+    "category": "app",
+    "description": "Two figures side by side, the second a step behind: a collaborator"
+  },
+  {
+    "id": "editing",
+    "name": "Editing",
+    "category": "app",
+    "description": "A region crossed by the edit cursor, marked by a triangle at the top"
+  },
+  {
+    "id": "recording",
+    "name": "Recording",
+    "category": "app",
+    "description": "A record dot inside a ring"
+  },
+  {
+    "id": "automation",
+    "name": "Automation",
+    "category": "app",
+    "description": "A breakpoint line with square nodes at its turns"
+  },
+  {
+    "id": "plug",
+    "name": "Plug-ins",
+    "category": "app",
+    "description": "Electrical plug with two prongs and a cable"
+  },
+  {
+    "id": "overdub",
+    "name": "Overdub",
+    "category": "transport",
+    "description": "Record dot with a plus: record on top of what is there"
+  },
+  {
+    "id": "replace",
+    "name": "Replace",
+    "category": "transport",
+    "description": "Record dot with two opposed arrows: record in place of what is there"
+  },
+  {
+    "id": "follow",
+    "name": "Follow",
+    "category": "transport",
+    "description": "Playhead with an arrow to its right: the view moves with it"
+  },
+  {
+    "id": "monitor-auto",
+    "name": "Monitor auto",
+    "category": "audio",
+    "description": "Speaker with the letter A"
+  },
+  {
+    "id": "monitor-off",
+    "name": "Monitor off",
+    "category": "audio",
+    "description": "Monitoring speaker struck through"
+  },
+  {
+    "id": "loop-range",
+    "name": "Loop range",
+    "category": "transport",
+    "description": "Ruler brace over a circular arrow"
+  },
+  {
+    "id": "tempo-insert",
+    "name": "Insert tempo change",
+    "category": "transport",
+    "description": "Metronome with a plus"
+  },
+  {
+    "id": "meter-insert",
+    "name": "Insert meter change",
+    "category": "transport",
+    "description": "A time signature, two stacked fours, with a plus"
+  },
+  {
+    "id": "exact",
+    "name": "Exact",
+    "category": "editor",
+    "description": "Crosshair: a ring with four ticks and a centre dot"
+  },
+  {
+    "id": "bend",
+    "name": "Bend",
+    "category": "editor",
+    "description": "Pitch-bend curve leaving and returning to a centre line"
+  },
+  {
+    "id": "expression",
+    "name": "Expression",
+    "category": "editor",
+    "description": "Crescendo hairpin opening to the right"
+  },
+  {
+    "id": "keyboard-vertical",
+    "name": "Keyboard lane",
+    "category": "editor",
+    "description": "Keyboard on its side, keys running across"
+  },
+  {
+    "id": "tracks",
+    "name": "Tracks",
+    "category": "editor",
+    "description": "Ghost notes: two outlined notes from other tracks around a solid note"
+  },
+  {
+    "id": "open-window",
+    "name": "Open in window",
+    "category": "app",
+    "description": "Window with an arrow leaving its top-right corner"
+  },
+  {
+    "id": "fit",
+    "name": "Fit",
+    "category": "editor",
+    "description": "Two-headed arrow between two bars: fill the width"
+  },
+  {
+    "id": "columns",
+    "name": "Columns",
+    "category": "editor",
+    "description": "Table with a header row and three columns"
+  },
+  {
+    "id": "list-insert",
+    "name": "Insert row",
+    "category": "edit",
+    "description": "Two rows with a plus and a new row between them"
+  },
+  {
+    "id": "select",
+    "name": "Select",
+    "category": "edit",
+    "description": "Checklist: rows picked by a rule, two ticked and one not"
+  },
+  {
+    "id": "sequence-new",
+    "name": "New sequence",
+    "category": "edit",
+    "description": "Two staggered clips with a plus"
+  },
+  {
+    "id": "bus-add",
+    "name": "Add bus",
+    "category": "audio",
+    "description": "Three feeds joining a bus line, with a plus"
+  },
+  {
+    "id": "shape-straight",
+    "name": "Straight shape",
+    "category": "editor",
+    "description": "Straight line between two nodes"
+  },
+  {
+    "id": "shape-curved",
+    "name": "Curved shape",
+    "category": "editor",
+    "description": "Bowed curve between two nodes"
+  },
+  {
+    "id": "shape-flat",
+    "name": "Flat shape",
+    "category": "editor",
+    "description": "Level line between two nodes"
+  },
+  {
+    "id": "shape-free",
+    "name": "Free shape",
+    "category": "editor",
+    "description": "Freehand wavering line between two nodes"
+  },
+  {
+    "id": "shape-random",
+    "name": "Random shape",
+    "category": "editor",
+    "description": "Stepped line jumping to unrelated levels, between two nodes"
+  },
+  {
+    "id": "shape-oscillator",
+    "name": "Oscillator shape",
+    "category": "editor",
+    "description": "One cycle of a sine between two nodes"
+  },
+  {
+    "id": "curve-straight",
+    "name": "Straight curve",
+    "category": "editor",
+    "description": "Straight diagonal rising left to right"
+  },
+  {
+    "id": "curve-ease-in",
+    "name": "Ease in",
+    "category": "editor",
+    "description": "Curve that starts flat and steepens"
+  },
+  {
+    "id": "curve-ease-out",
+    "name": "Ease out",
+    "category": "editor",
+    "description": "Curve that starts steep and levels off"
+  },
+  {
+    "id": "curve-s",
+    "name": "S-curve",
+    "category": "editor",
+    "description": "Curve that starts flat, steepens and levels off"
+  },
+  {
+    "id": "wave-sine",
+    "name": "Sine",
+    "category": "audio",
+    "description": "One cycle of a sine wave"
+  },
+  {
+    "id": "wave-square",
+    "name": "Square",
+    "category": "audio",
+    "description": "One cycle of a square wave"
+  },
+  {
+    "id": "wave-triangle",
+    "name": "Triangle",
+    "category": "audio",
+    "description": "One cycle of a triangle wave"
+  },
+  {
+    "id": "wave-saw",
+    "name": "Saw",
+    "category": "audio",
+    "description": "Two teeth of a rising sawtooth"
   }
 ]
