@@ -68,7 +68,7 @@ private struct OneRoleProvider: IconProvider {
                       .listInsert, .toolSelect, .sequenceNew, .mixerAddBus, .mixerInstruments,
                       .shapeStraight, .shapeCurved, .shapeFlat, .shapeFree, .shapeRandom, .shapeOscillator,
                       .curveStraight, .curveEaseIn, .curveEaseOut, .curveSCurve,
-                      .waveSine, .waveSquare, .waveTriangle, .waveSaw])
+                      .waveSine, .waveSquare, .waveTriangle, .waveSaw, .toolSplit])
     func vizdawBriefRolesDrawTheirStandardIcons(role: IconRole) throws {
         let image = NSImage.icon(role, size: 16, theme: .classicLight, resolver: plain)
         #expect(image.isTemplate)

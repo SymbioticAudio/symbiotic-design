@@ -39,6 +39,7 @@
     {"id": "tool.arrow", "standard": "pointer", "label": "Arrow tool"},
     {"id": "tool.pencil", "standard": "pencil", "label": "Pencil tool"},
     {"id": "tool.eraser", "standard": "eraser", "label": "Eraser tool"},
+    {"id": "tool.split", "standard": "razor", "label": "Split tool"},
     {"id": "tool.scissors", "standard": "cut", "label": "Scissors tool"},
     {"id": "notation.fermata", "standard": "fermata", "brand": "glyph-15", "label": "Fermata"},
     {"id": "notation.natural", "standard": "natural", "brand": "glyph-35", "label": "Natural"},

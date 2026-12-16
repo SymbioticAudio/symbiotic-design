@@ -438,6 +438,12 @@
     "description": "Eraser block on the diagonal (erase tool)"
   },
   {
+    "id": "razor",
+    "name": "Razor blade",
+    "category": "edit",
+    "description": "Utility blade on the diagonal, notched spine and bevelled edge (split tool)"
+  },
+  {
     "id": "fermata",
     "name": "Fermata",
     "category": "notation",

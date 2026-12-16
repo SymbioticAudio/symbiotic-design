@@ -77,6 +77,7 @@ public enum StandardIcon: String, Sendable, Hashable, CaseIterable {
     case pointer = "pointer"
     case pencil = "pencil"
     case eraser = "eraser"
+    case razor = "razor"
     case fermata = "fermata"
     case natural = "natural"
     case repeatSign = "repeat-sign"
@@ -242,6 +243,7 @@ public enum StandardIcon: String, Sendable, Hashable, CaseIterable {
         case .pointer: return StandardIconDrawings.pointer
         case .pencil: return StandardIconDrawings.pencil
         case .eraser: return StandardIconDrawings.eraser
+        case .razor: return StandardIconDrawings.razor
         case .fermata: return StandardIconDrawings.fermata
         case .natural: return StandardIconDrawings.natural
         case .repeatSign: return StandardIconDrawings.repeatSign
@@ -766,6 +768,11 @@ enum StandardIconDrawings {
     static let eraser: IconDrawing = IconDrawing(shapes: [
         IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(14.1213, 5.636), .line(18.364, 9.8787), .line(9.8787, 18.364), .line(5.636, 14.1213), .close]),
         IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(8.8887, 10.8686), .line(13.1314, 15.1113)]),
+    ])
+    /// razor
+    static let razor: IconDrawing = IconDrawing(shapes: [
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(7.2659, 18.2968), .line(18.2968, 7.2659), .line(11.6499, 5.7103), .line(10.0236, 7.3366), .line(10.165, 9.0337), .line(9.0337, 10.165), .line(7.3366, 10.0236), .line(5.7103, 11.6499), .close]),
+        IconShape(paint: .stroke, weight: 1, cap: .butt, join: .miter, ops: [.move(6.5659, 15.3198), .line(15.3198, 6.5659)]),
     ])
     /// fermata
     static let fermata: IconDrawing = IconDrawing(shapes: [

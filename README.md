@@ -18,7 +18,7 @@ VizDAW and EG13: design tokens, icons and a Swift package that draws them.
 
 ## Status
 
-Current release: **0.2.4** (see [Releases](#releases)). Tags are `MAJOR.MINOR.PATCH`.
+Current release: **0.2.5** (see [Releases](#releases)). Tags are `MAJOR.MINOR.PATCH`.
 
 ## Swift package
 
@@ -264,7 +264,7 @@ Automated tests cannot judge looks. Before tagging a release:
   `references.py` and their tests.
 - `icons/` — the glyphs as 24-unit monoline SVGs, their roles
   (`glyphs.json`), the role catalogue (`roles.json`) and a contact sheet.
-- `icons/standard/` — 161 standard icons (transport, edit, app, audio,
+- `icons/standard/` — 162 standard icons (transport, edit, app, audio,
   editor, notation) drawn in the same house style, MIT-licensed; index in
   `icons/standard.json`.
 - `icons/angular/` — 17 angular icons (since 0.2.1), MIT-licensed; index in
@@ -272,6 +272,13 @@ Automated tests cannot judge looks. Before tagging a release:
 - Requests between the app projects are kept in a local, unpublished HANDOFF file.
 
 ## Releases
+
+### 0.2.5
+
+- **Split tool:** new role `tool.split` (`IconRole.toolSplit`, "Split tool")
+  for VizDAW's arrangement tool bar, drawn by the new standard icon `razor`
+  (162 in all), a utility blade on the diagonal that matches the Arrow,
+  Pencil and Eraser tools. No brand glyph yet.
 
 ### 0.2.4
 

@@ -42,6 +42,7 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
     case toolArrow = "tool.arrow"
     case toolPencil = "tool.pencil"
     case toolEraser = "tool.eraser"
+    case toolSplit = "tool.split"
     case toolScissors = "tool.scissors"
     case notationFermata = "notation.fermata"
     case notationNatural = "notation.natural"
@@ -227,6 +228,7 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
         case .toolArrow: return "Arrow tool"
         case .toolPencil: return "Pencil tool"
         case .toolEraser: return "Eraser tool"
+        case .toolSplit: return "Split tool"
         case .toolScissors: return "Scissors tool"
         case .notationFermata: return "Fermata"
         case .notationNatural: return "Natural"
@@ -414,6 +416,7 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
         case .toolArrow: return .pointer
         case .toolPencil: return .pencil
         case .toolEraser: return .eraser
+        case .toolSplit: return .razor
         case .toolScissors: return .cut
         case .notationFermata: return .fermata
         case .notationNatural: return .natural
@@ -602,6 +605,7 @@ public enum IconRole: String, Sendable, Hashable, CaseIterable {
         case .toolArrow: return nil
         case .toolPencil: return nil
         case .toolEraser: return nil
+        case .toolSplit: return nil
         case .toolScissors: return nil
         case .notationFermata: return nil
         case .notationNatural: return nil
